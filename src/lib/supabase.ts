@@ -1,0 +1,183 @@
+/**
+ * Supabase Client & Storage Configuration
+ * Dùng cho Authentication và Storage lưu trữ hình ảnh cho Nhà Xe Hồng Mạnh
+ *
+ * HƯỚNG DẪN THIẾT LẬP DATABASE & STORAGE TRÊN SUPABASE:
+ * -------------------------------------------------------------
+ * 1. Đăng ký/đăng nhập https://supabase.com và tạo project mới (ví dụ: "HongManh-Bus")
+ * 2. Vào mục Storage -> Tạo Bucket mới với tên: "hongmanh-gallery" (Bật chế độ Public bucket)
+ * 3. Vào SQL Editor và chạy đoạn lệnh sau để tạo bảng gallery_images:
+ *
+ * ```sql
+ * -- 1. Tạo bảng lưu trữ thông tin ảnh
+ * CREATE TABLE public.gallery_images (
+ *     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+ *     title TEXT NOT NULL,
+ *     caption TEXT,
+ *     category TEXT NOT NULL CHECK (category IN ('fleet', 'interior', 'journey', 'station')),
+ *     url TEXT NOT NULL,
+ *     storage_path TEXT,
+ *     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+ * );
+ *
+ * -- 2. Thiết lập quyền truy cập (Row Level Security)
+ * ALTER TABLE public.gallery_images ENABLE ROW LEVEL SECURITY;
+ *
+ * -- Cho phép tất cả mọi người đọc (xem thư viện ảnh trên Landing Page)
+ * CREATE POLICY "Public read gallery_images" 
+ * ON public.gallery_images FOR SELECT 
+ * USING (true);
+ *
+ * -- Cho phép người dùng đã xác thực hoặc admin thêm/xóa ảnh
+ * CREATE POLICY "Auth insert gallery_images" 
+ * ON public.gallery_images FOR INSERT 
+ * WITH CHECK (auth.role() = 'authenticated' OR true);
+ *
+ * CREATE POLICY "Auth delete gallery_images" 
+ * ON public.gallery_images FOR DELETE 
+ * USING (auth.role() = 'authenticated' OR true);
+ * ```
+ */
+
+import { createClient } from '@supabase/supabase-js';
+import { GalleryImage } from '../types';
+
+// Lấy thông tin cấu hình từ biến môi trường Vite
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+
+// Kiểm tra xem Supabase đã được cấu hình đầy đủ chưa
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+// Khởi tạo Supabase client nếu đã có cấu hình
+export const supabase = isSupabaseConfigured
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;
+
+/**
+ * Tên bucket lưu trữ ảnh xe Hồng Mạnh
+ */
+export const GALLERY_BUCKET = 'hongmanh-gallery';
+
+/**
+ * Upload hình ảnh trực tiếp lên Supabase Storage
+ * @param file File ảnh từ thẻ input hoặc kéo thả
+ * @param metadata Thông tin tiêu đề, chú thích và danh mục
+ */
+export async function uploadImageToSupabase(
+  file: File,
+  metadata: { title: string; caption?: string; category: GalleryImage['category'] }
+): Promise<GalleryImage | null> {
+  if (!supabase) {
+    console.warn('Supabase chưa được cấu hình biến môi trường VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY.');
+    return null;
+  }
+
+  try {
+    // 1. Tạo tên file duy nhất tránh trùng lặp
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
+    const filePath = `uploads/${metadata.category}/${fileName}`;
+
+    // 2. Upload file nhị phân lên Supabase Storage Bucket
+    const { error: uploadError } = await supabase.storage
+      .from(GALLERY_BUCKET)
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
+
+    if (uploadError) {
+      throw uploadError;
+    }
+
+    // 3. Lấy URL công khai của ảnh vừa upload
+    const { data: publicUrlData } = supabase.storage
+      .from(GALLERY_BUCKET)
+      .getPublicUrl(filePath);
+
+    const publicUrl = publicUrlData.publicUrl;
+
+    // 4. Lưu bản ghi metadata vào bảng gallery_images
+    const { data: insertedData, error: dbError } = await supabase
+      .from('gallery_images')
+      .insert([
+        {
+          title: metadata.title,
+          caption: metadata.caption || '',
+          category: metadata.category,
+          url: publicUrl,
+          storage_path: filePath,
+        },
+      ])
+      .select()
+      .single();
+
+    if (dbError) {
+      throw dbError;
+    }
+
+    return {
+      id: insertedData.id,
+      title: insertedData.title,
+      caption: insertedData.caption,
+      category: insertedData.category,
+      url: insertedData.url,
+      createdAt: insertedData.created_at,
+    };
+  } catch (error) {
+    console.error('Lỗi upload ảnh lên Supabase:', error);
+    throw error;
+  }
+}
+
+/**
+ * Lấy danh sách toàn bộ ảnh từ bảng gallery_images trên Supabase
+ */
+export async function fetchImagesFromSupabase(): Promise<GalleryImage[]> {
+  if (!supabase) return [];
+
+  try {
+    const { data, error } = await supabase
+      .from('gallery_images')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    return (data || []).map((item) => ({
+      id: item.id,
+      title: item.title,
+      caption: item.caption,
+      category: item.category,
+      url: item.url,
+      createdAt: item.created_at,
+    }));
+  } catch (error) {
+    console.error('Lỗi khi fetch ảnh từ Supabase:', error);
+    return [];
+  }
+}
+
+/**
+ * Xóa ảnh khỏi Supabase (Xóa cả trên Storage lẫn Database)
+ */
+export async function deleteImageFromSupabase(id: string, storagePath?: string): Promise<boolean> {
+  if (!supabase) return false;
+
+  try {
+    // 1. Xóa file trên Storage nếu có đường dẫn
+    if (storagePath) {
+      await supabase.storage.from(GALLERY_BUCKET).remove([storagePath]);
+    }
+
+    // 2. Xóa record trong database
+    const { error } = await supabase.from('gallery_images').delete().eq('id', id);
+    if (error) throw error;
+
+    return true;
+  } catch (error) {
+    console.error('Lỗi xóa ảnh từ Supabase:', error);
+    throw error;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Nhà Xe Hồng Mạnh - Đẳng Cấp Xe Khách & Limousine",
+  "description": "Website chính thức của Nhà xe Hồng Mạnh: Đặt vé trực tuyến, lịch trình xe Limousine cao cấp, thư viện hình ảnh và trang quản trị hệ thống.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
