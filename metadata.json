@@ -1,6 +1,6 @@
 {
   "name": "Nhà Xe Hồng Mạnh - Đẳng Cấp Xe Khách & Limousine",
-  "description": "Website chính thức của Nhà xe Hồng Mạnh: Tuyến cố định Gia Lai ⇄ Bình Định, xe Limousine JAC Sunray 81H-037.61, đặt vé trực tuyến và thư viện ảnh thực tế.",
+  "description": "Website chính thức của Nhà xe Hồng Mạnh: Đặt vé trực tuyến, lịch trình xe Limousine cao cấp, thư viện hình ảnh và trang quản trị hệ thống.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

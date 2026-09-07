@@ -1,184 +1,178 @@
-import React, { useState, useEffect } from 'react';
-import { RouteSchedule, RouteStop } from '../types';
-import { routeService } from '../services/routeService';
-import { configService } from '../services/configService';
-import { 
-  Clock, 
-  MapPin, 
-  Bus, 
-  ArrowRight, 
-  Phone, 
-  CheckCircle2, 
-  Navigation,
-  Sparkles,
-  Plane,
-  ChevronRight
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { RouteSchedule } from '../types';
+import { Clock, MapPin, Bus, Tag, ShieldCheck, ArrowRight, Check } from 'lucide-react';
 
 interface ScheduleSectionProps {
   onSelectRoute: (route: RouteSchedule) => void;
 }
 
+export const POPULAR_ROUTES: RouteSchedule[] = [
+  {
+    id: 'route-hn-nd',
+    origin: 'Hà Nội (Mỹ Đình, Giáp Bát)',
+    destination: 'Nam Định (TP. Nam Định, Giao Thủy, Hải Hậu)',
+    departureTimes: ['06:00', '08:30', '11:00', '13:30', '15:30', '17:30', '19:30', '21:00'],
+    duration: '1h30 phút - 2h',
+    busType: 'Limousine 22 Phòng VIP & Giường nằm 34 phòng',
+    price: 150000,
+    availableSeats: 8,
+    isPopular: true,
+    distance: '95 km (Cao tốc Hà Nội - Ninh Bình)',
+  },
+  {
+    id: 'route-hn-na',
+    origin: 'Hà Nội (Nước Ngầm, Mỹ Đình)',
+    destination: 'Nghệ An (TP. Vinh, Diễn Châu, Cửa Lò)',
+    departureTimes: ['07:30', '10:00', '14:00', '19:00', '21:30', '22:30'],
+    duration: '4h30 phút',
+    busType: 'Limousine 22 Cabin Cung Điện Di Động',
+    price: 280000,
+    availableSeats: 12,
+    isPopular: true,
+    distance: '290 km (Cao tốc Bắc Nam)',
+  },
+  {
+    id: 'route-hn-th',
+    origin: 'Hà Nội (Giáp Bát, Mỹ Đình)',
+    destination: 'Thanh Hóa (TP. Thanh Hóa, Sầm Sơn, Bỉm Sơn)',
+    departureTimes: ['06:30', '09:00', '12:30', '15:00', '17:00', '18:30', '20:30'],
+    duration: '2h15 phút',
+    busType: 'Limousine Giường Phòng VIP Massage',
+    price: 200000,
+    availableSeats: 15,
+    distance: '150 km (Cao tốc Mai Sơn)',
+  },
+  {
+    id: 'route-hn-dn',
+    origin: 'Hà Nội (Bến xe Nước Ngầm)',
+    destination: 'Đà Nẵng (Bến xe Trung Tâm Đà Nẵng)',
+    departureTimes: ['16:00', '17:30', '18:30'],
+    duration: '11h30 phút',
+    busType: 'Limousine 22 Phòng Cung Điện 5 Sao Xuyên Đêm',
+    price: 450000,
+    availableSeats: 6,
+    isPopular: true,
+    distance: '760 km',
+  },
+  {
+    id: 'route-hn-tb',
+    origin: 'Hà Nội (Mỹ Đình, Giáp Bát)',
+    destination: 'Thái Bình (TP. Thái Bình, Tiền Hải, Diêm Điền)',
+    departureTimes: ['06:30', '09:30', '12:00', '14:30', '16:30', '18:30'],
+    duration: '1h45 phút',
+    busType: 'Limousine 9 chỗ VIP & Giường phòng',
+    price: 160000,
+    availableSeats: 10,
+    distance: '105 km',
+  },
+  {
+    id: 'route-hn-sp',
+    origin: 'Hà Nội (Sân bay Nội Bài, Phố Cổ)',
+    destination: 'Lào Cai - Sapa',
+    departureTimes: ['06:45', '13:30', '22:00', '23:00'],
+    duration: '5h30 phút',
+    busType: 'Limousine Cabin Đôi Tình Yêu & Đơn VIP',
+    price: 350000,
+    availableSeats: 9,
+    distance: '315 km (Cao tốc Nội Bài - Lào Cai)',
+  },
+];
+
 export const ScheduleSection: React.FC<ScheduleSectionProps> = ({ onSelectRoute }) => {
-  const [routes, setRoutes] = useState<RouteSchedule[]>(routeService.getAllRoutes());
-  const [stops, setStops] = useState<RouteStop[]>(routeService.getAllStops());
-  const [config, setConfig] = useState(configService.getConfig());
   const [filterType, setFilterType] = useState<'all' | 'popular'>('all');
 
-  useEffect(() => {
-    const unsubRoute = routeService.subscribe((updatedRoutes, updatedStops) => {
-      setRoutes(updatedRoutes);
-      setStops(updatedStops);
-    });
-    const unsubConfig = configService.subscribe((updatedConfig) => {
-      setConfig(updatedConfig);
-    });
-    return () => {
-      unsubRoute();
-      unsubConfig();
-    };
-  }, []);
-
   const filteredRoutes = filterType === 'popular'
-    ? routes.filter((r) => r.isPopular)
-    : routes;
+    ? POPULAR_ROUTES.filter((r) => r.isPopular)
+    : POPULAR_ROUTES;
 
   return (
-    <section id="schedule" className="py-20 lg:py-24 bg-[#0a0e17] text-white border-b border-white/[0.08] relative">
+    <section id="schedule" className="py-20 bg-slate-950 text-white relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
-              <Bus className="w-3.5 h-3.5" />
-              <span>Lịch trình & Giá vé niêm yết</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">
-              Tuyến Xe Cố Định & Giờ Xuất Bến
-            </h2>
-            <p className="text-slate-400 text-sm mt-1 max-w-xl">
-              Cam kết xuất bến đúng giờ 100%, không bắt khách dọc đường, đón trả tận nhà chu đáo.
-            </p>
-          </div>
+        {/* Tiêu đề mục */}
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <span className="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
+            Lịch Trình Xuất Bến & Giá Vé Minh Bạch
+          </span>
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
+            Các Tuyến Đường Trọng Điểm Của Hồng Mạnh
+          </h2>
+          <p className="text-slate-400 text-sm sm:text-base mt-3">
+            Hàng chục chuyến xe xuất bến liên tục mỗi ngày, cam kết đúng giờ và đưa đón tận tình.
+          </p>
 
-          {/* Tab Filter */}
-          <div className="flex items-center gap-1.5 self-start md:self-auto bg-[#111726] p-1 rounded-xl border border-white/[0.08]">
+          {/* Tab chọn nhanh */}
+          <div className="flex justify-center items-center gap-2 mt-6">
             <button
               onClick={() => setFilterType('all')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                 filterType === 'all'
-                  ? 'bg-amber-400 text-slate-950 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'
+                  : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
               }`}
             >
-              Tất cả tuyến ({routes.length})
+              Tất Cả Tuyến Xe ({POPULAR_ROUTES.length})
             </button>
             <button
               onClick={() => setFilterType('popular')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                 filterType === 'popular'
-                  ? 'bg-amber-400 text-slate-950 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'
+                  : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
               }`}
             >
-              Tuyến chính
+              Tuyến Xe Nổi Bật Hot
             </button>
           </div>
         </div>
 
-        {/* Lộ Trình Điểm Dừng Trực Quan Dọc QL19 */}
-        <div className="mb-12 p-6 rounded-3xl bg-[#111726]/60 border border-white/[0.08] shadow-xl backdrop-blur-md">
-          <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-white/[0.06]">
-            <div className="flex items-center gap-2">
-              <Navigation className="w-4 h-4 text-amber-400" />
-              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-200">
-                Sơ đồ hành trình di chuyển dọc Quốc Lộ 19 (Chiều đi 05h00 • Chiều về 10h00)
-              </span>
-            </div>
-            <span className="text-[11px] text-amber-400/90 font-medium hidden sm:inline">
-              Đón trả tận nhà • Nhận gửi hàng nhanh
-            </span>
-          </div>
-
-          {/* Timeline các điểm dừng */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            {stops.map((stop, idx) => (
-              <div
-                key={stop.id || idx}
-                className="p-3 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-amber-400/40 hover:bg-white/[0.04] transition-all relative group"
-              >
-                <div className="flex items-center justify-between text-[11px] font-bold text-amber-400 mb-1">
-                  <span>{stop.time}</span>
-                  <span className="text-[10px] text-slate-500 font-mono">#{idx + 1}</span>
-                </div>
-                <div className="text-xs font-black text-white group-hover:text-amber-300 transition-colors">
-                  {stop.name}
-                </div>
-                <div className="text-[10px] text-slate-400 mt-0.5 line-clamp-1">
-                  {stop.note}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Danh Sách Thẻ Tuyến Xe Hiện Đại */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Danh sách các thẻ Lịch trình */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredRoutes.map((route) => (
             <div
               key={route.id}
-              className="rounded-3xl bg-[#111726]/80 border border-white/[0.08] hover:border-amber-400/50 p-6 shadow-xl hover:shadow-2xl hover:shadow-amber-500/5 transition-all duration-300 flex flex-col justify-between group"
+              className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 hover:border-amber-500/50 transition-all duration-300 flex flex-col justify-between group shadow-lg hover:shadow-2xl hover:shadow-amber-500/5"
             >
               <div>
-                {/* Header card */}
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="text-xs font-bold px-3 py-1 rounded-xl bg-white/[0.05] border border-white/[0.08] text-slate-300 flex items-center gap-1.5">
+                {/* Header card: Tuyến đường & badge HOT */}
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded bg-slate-800 text-slate-300 flex items-center gap-1">
                     <Bus className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{route.busType}</span>
+                    <span>{route.busType.split('&')[0]}</span>
                   </span>
                   {route.isPopular && (
-                    <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                      Tuyến chính
+                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                      Tuyến Hot
                     </span>
                   )}
                 </div>
 
-                {/* Điểm đi & Điểm đến */}
-                <div className="space-y-3 py-1">
-                  <div className="flex items-start gap-3">
-                    <div className="w-3 h-3 rounded-full bg-amber-400 mt-1 shrink-0 ring-4 ring-amber-400/20" />
-                    <div>
-                      <div className="text-[11px] text-slate-400 font-medium">Điểm khởi hành:</div>
-                      <div className="text-sm font-bold text-white">{route.origin}</div>
-                    </div>
+                {/* Tuyến đi - đến */}
+                <div className="space-y-2 py-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                    <span className="text-sm font-bold text-white">{route.origin}</span>
                   </div>
-
-                  <div className="ml-1.5 pl-4 border-l-2 border-dashed border-white/[0.12] text-xs text-slate-400 py-1 flex items-center gap-2">
-                    <Clock className="w-3.5 h-3.5 text-amber-400/80" />
-                    <span>{route.distance} • Thời gian: {route.duration}</span>
+                  <div className="ml-1 pl-3 border-l-2 border-dashed border-slate-700 text-xs text-slate-400 py-0.5">
+                    Khoảng cách: {route.distance} • Thời gian chạy: {route.duration}
                   </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-3 h-3 rounded-full bg-orange-400 mt-1 shrink-0 ring-4 ring-orange-400/20" />
-                    <div>
-                      <div className="text-[11px] text-slate-400 font-medium">Điểm đến:</div>
-                      <div className="text-sm font-bold text-white">{route.destination}</div>
-                    </div>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+                    <span className="text-sm font-bold text-white">{route.destination}</span>
                   </div>
                 </div>
 
                 {/* Giờ xuất bến */}
-                <div className="mt-5 pt-4 border-t border-white/[0.08]">
-                  <div className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-1.5">
+                <div className="mt-4 pt-3 border-t border-slate-800/80">
+                  <div className="text-xs font-semibold text-slate-400 mb-2 flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Lịch xuất bến cố định:</span>
+                    <span>Khung giờ xuất bến hàng ngày:</span>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {route.departureTimes.map((time, idx) => (
                       <span
                         key={idx}
-                        className="px-3 py-1 rounded-xl bg-white/[0.04] border border-white/[0.08] text-xs font-semibold text-slate-200"
+                        className="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs font-mono font-bold text-amber-300"
                       >
                         {time}
                       </span>
@@ -187,11 +181,11 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({ onSelectRoute 
                 </div>
               </div>
 
-              {/* Footer card */}
-              <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between gap-4">
+              {/* Footer card: Giá vé & Nút đặt giữ chỗ */}
+              <div className="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] text-slate-400 block">Giá vé niêm yết</span>
-                  <span className="text-2xl font-black text-amber-400 tracking-tight">
+                  <span className="text-[11px] text-slate-400 block">Giá vé niêm yết:</span>
+                  <span className="text-xl font-black text-amber-400">
                     {route.price.toLocaleString('vi-VN')}
                     <span className="text-xs font-normal text-slate-400 ml-1">đ/vé</span>
                   </span>
@@ -200,10 +194,10 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({ onSelectRoute 
                 <button
                   id={`btn-book-route-${route.id}`}
                   onClick={() => onSelectRoute(route)}
-                  className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 transition-all flex items-center gap-2 shadow-lg shadow-amber-500/20 cursor-pointer transform group-hover:scale-102"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 group-hover:bg-gradient-to-r group-hover:from-amber-400 group-hover:to-orange-500 transition-all flex items-center gap-1.5 shadow-md cursor-pointer"
                 >
-                  <span>Đặt Tuyến Này</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Đặt Ghế Này</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -211,29 +205,23 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({ onSelectRoute 
           ))}
         </div>
 
-        {/* Banner Hợp Đồng Xe Trọn Tuyến Sang Trọng */}
-        <div className="mt-12 rounded-3xl bg-gradient-to-r from-[#111726] via-[#161f33] to-[#111726] border border-amber-500/30 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl">
-          <div className="flex items-center gap-4 text-left">
-            <div className="w-12 h-12 rounded-2xl bg-amber-400/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+        {/* Thông báo hỗ trợ đặt xe theo đoàn */}
+        <div className="mt-12 bg-gradient-to-r from-slate-900 via-slate-800/80 to-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
               <Bus className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-base sm:text-lg font-black text-white">Quý Khách Cần Bao Toàn Xe Hoặc Thuê Hợp Đồng?</h4>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-                Phục vụ du lịch, đám cưới, công tác, đưa đón tận sảnh ga sân bay Phù Cát trọn gói theo lịch đoàn.
-              </p>
+              <h4 className="text-base font-bold text-white">Quý khách cần thuê xe trọn gói hoặc đặt vé theo đoàn?</h4>
+              <p className="text-xs sm:text-sm text-slate-400">Ưu đãi giảm ngay 10% - 15% cho khách đoàn, hợp đồng tham quan du lịch, cưới hỏi.</p>
             </div>
           </div>
-          
-          <div className="flex items-center gap-3 shrink-0">
-            <a
-              href={`tel:${config.hotline1.replace(/[^0-9]/g, '')}`}
-              className="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm transition-all flex items-center gap-2 shadow-lg shadow-amber-500/25"
-            >
-              <Phone className="w-4 h-4" />
-              <span>Hotline Hợp Đồng: {config.hotline1}</span>
-            </a>
-          </div>
+          <a
+            href="tel:0988123456"
+            className="px-5 py-3 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 text-amber-400 font-bold text-xs whitespace-nowrap transition-colors"
+          >
+            Liên hệ hợp đồng: 0988.123.456
+          </a>
         </div>
 
       </div>

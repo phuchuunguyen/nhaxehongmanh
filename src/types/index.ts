@@ -26,33 +26,6 @@ export interface RouteSchedule {
   availableSeats: number;
   isPopular?: boolean;
   distance: string;
-  active?: boolean;
-}
-
-export interface RouteStop {
-  id: string;
-  name: string;
-  time: string;
-  note: string;
-}
-
-export interface CompanyConfig {
-  brandName: string;
-  subTitle: string;
-  licensePlate: string;
-  vehicleModel: string;
-  hotline1: string;
-  hotline2: string;
-  zaloPhone: string;
-  email: string;
-  defaultTicketPrice: number;
-  morningDepartureTime: string; // e.g. "05:00"
-  returnDepartureTime: string;  // e.g. "10:00"
-  stationGiaLaiName: string;
-  stationGiaLaiAddress: string;
-  stationBinhDinhName: string;
-  stationBinhDinhAddress: string;
-  bannerNotice: string;
 }
 
 export interface BookingSearchQuery {

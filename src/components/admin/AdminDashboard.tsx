@@ -19,17 +19,8 @@ import {
   Bus,
   Sparkles,
   Info,
-  X,
-  Pencil,
-  Check,
-  Settings,
-  Navigation,
-  MapPin,
-  Clock,
+  X
 } from 'lucide-react';
-import { AdminRoutesTab } from './AdminRoutesTab';
-import { AdminStopsTab } from './AdminStopsTab';
-import { AdminSettingsTab } from './AdminSettingsTab';
 
 interface AdminDashboardProps {
   user: AdminUser;
@@ -46,7 +37,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<ImageCategory>('all');
-  const [activeTab, setActiveTab] = useState<'routes' | 'stops' | 'settings' | 'gallery' | 'database'>('routes');
+  const [activeTab, setActiveTab] = useState<'gallery' | 'database'>('gallery');
 
   // Form upload state
   const [uploadTitle, setUploadTitle] = useState('');
@@ -62,22 +53,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Delete modal state
   const [imageToDelete, setImageToDelete] = useState<GalleryImage | null>(null);
 
-  // Edit modal state (Chỉnh sửa hình ảnh và nội dung)
-  const [imageToEdit, setImageToEdit] = useState<GalleryImage | null>(null);
-  const [editTitle, setEditTitle] = useState('');
-  const [editCaption, setEditCaption] = useState('');
-  const [editCategory, setEditCategory] = useState<GalleryImage['category']>('fleet');
-  const [editIsFeatured, setEditIsFeatured] = useState(false);
-  const [editSelectedFile, setEditSelectedFile] = useState<File | null>(null);
-  const [editFilePreview, setEditFilePreview] = useState<string | null>(null);
-  const [editCustomUrl, setEditCustomUrl] = useState('');
-  const [isEditDragging, setIsEditDragging] = useState(false);
-  const [isEditSubmitting, setIsEditSubmitting] = useState(false);
-  const [editErrorMessage, setEditErrorMessage] = useState('');
-
-  // File input refs
+  // File input ref
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const editFileInputRef = useRef<HTMLInputElement>(null);
 
   // Load danh sách ảnh ban đầu & đăng ký realtime
   useEffect(() => {
@@ -209,102 +186,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  // Mở modal sửa ảnh
-  const handleOpenEditModal = (img: GalleryImage) => {
-    setImageToEdit(img);
-    setEditTitle(img.title);
-    setEditCaption(img.caption || '');
-    setEditCategory(img.category);
-    setEditIsFeatured(Boolean(img.isFeatured));
-    setEditSelectedFile(null);
-    setEditFilePreview(null);
-    setEditCustomUrl(img.url);
-    setEditErrorMessage('');
-  };
-
-  // Đóng modal sửa ảnh
-  const handleCloseEditModal = () => {
-    setImageToEdit(null);
-    setEditSelectedFile(null);
-    setEditFilePreview(null);
-    setEditErrorMessage('');
-    if (editFileInputRef.current) editFileInputRef.current.value = '';
-  };
-
-  // Xử lý khi chọn file ảnh mới trong modal sửa
-  const handleEditFileChange = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      setEditErrorMessage('Vui lòng chỉ chọn tệp hình ảnh (PNG, JPG, WEBP, JPEG, SVG).');
-      return;
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      setEditErrorMessage('Kích thước ảnh tối đa là 10MB.');
-      return;
-    }
-
-    setEditErrorMessage('');
-    setEditSelectedFile(file);
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      setEditFilePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  // Drag & drop handlers cho modal sửa
-  const handleEditDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsEditDragging(true);
-  };
-
-  const handleEditDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsEditDragging(false);
-  };
-
-  const handleEditDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsEditDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      handleEditFileChange(e.dataTransfer.files[0]);
-    }
-  };
-
-  // Submit form chỉnh sửa hình ảnh & nội dung
-  const handleEditSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!imageToEdit) return;
-
-    if (!editTitle.trim()) {
-      setEditErrorMessage('Vui lòng nhập tiêu đề cho hình ảnh.');
-      return;
-    }
-
-    try {
-      setIsEditSubmitting(true);
-      setEditErrorMessage('');
-
-      await galleryService.updateImage(imageToEdit.id, {
-        title: editTitle.trim(),
-        caption: editCaption.trim(),
-        category: editCategory,
-        isFeatured: editIsFeatured,
-        newFile: editSelectedFile,
-        customUrl: editCustomUrl.trim() || undefined,
-      });
-
-      setSuccessMessage(`Đã cập nhật hình ảnh "${editTitle.trim()}" thành công! Dữ liệu được đồng bộ ngay lập tức.`);
-      handleCloseEditModal();
-      setTimeout(() => setSuccessMessage(''), 4000);
-    } catch (err) {
-      console.error('Lỗi khi cập nhật ảnh:', err);
-      setEditErrorMessage('Có lỗi xảy ra khi cập nhật hình ảnh. Vui lòng thử lại.');
-    } finally {
-      setIsEditSubmitting(false);
-    }
-  };
-
   // Khôi phục dữ liệu mẫu gốc
   const handleResetDefaults = async () => {
     if (window.confirm('Bạn có chắc muốn khôi phục danh sách ảnh về bộ ảnh mẫu gốc của Nhà xe Hồng Mạnh?')) {
@@ -377,49 +258,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         
         {/* Navigation Tabs */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between border-b border-slate-800 pb-4 gap-4">
-          <div className="flex flex-wrap gap-2">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div className="flex space-x-2">
             <button
-              id="admin-tab-routes"
-              onClick={() => setActiveTab('routes')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                activeTab === 'routes'
-                  ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'
-                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
-              }`}
-            >
-              <Bus className="w-4 h-4" />
-              <span>Tuyến Xe & Giá Vé</span>
-            </button>
-
-            <button
-              id="admin-tab-stops"
-              onClick={() => setActiveTab('stops')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                activeTab === 'stops'
-                  ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'
-                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
-              }`}
-            >
-              <Navigation className="w-4 h-4" />
-              <span>Điểm Dừng QL19</span>
-            </button>
-
-            <button
-              id="admin-tab-settings"
-              onClick={() => setActiveTab('settings')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                activeTab === 'settings'
-                  ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'
-                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
-              }`}
-            >
-              <Settings className="w-4 h-4" />
-              <span>Cài Đặt Toàn Diện</span>
-            </button>
-
-            <button
-              id="admin-tab-gallery"
               onClick={() => setActiveTab('gallery')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 activeTab === 'gallery'
@@ -428,11 +269,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <ImageIcon className="w-4 h-4" />
-              <span>Thư Viện Ảnh ({images.length})</span>
+              <span>Quản Lý Thư Viện Ảnh ({images.length})</span>
             </button>
 
             <button
-              id="admin-tab-database"
               onClick={() => setActiveTab('database')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 activeTab === 'database'
@@ -441,33 +281,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Database className="w-4 h-4" />
-              <span>Database / Storage</span>
+              <span>Cấu Hình Database / Storage</span>
               {isSupabaseConfigured && (
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               )}
             </button>
           </div>
 
-          {activeTab === 'gallery' && (
-            <button
-              onClick={handleResetDefaults}
-              className="text-xs text-slate-400 hover:text-amber-400 flex items-center gap-1.5 transition-colors cursor-pointer self-start lg:self-auto"
-              title="Đặt lại các ảnh mẫu ban đầu"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Khôi phục ảnh mẫu</span>
-            </button>
-          )}
+          <button
+            onClick={handleResetDefaults}
+            className="text-xs text-slate-400 hover:text-amber-400 flex items-center gap-1.5 transition-colors cursor-pointer hidden md:flex"
+            title="Đặt lại các ảnh mẫu ban đầu"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Khôi phục ảnh mẫu</span>
+          </button>
         </div>
-
-        {/* TAB NỘI DUNG TUYẾN XE */}
-        {activeTab === 'routes' && <AdminRoutesTab />}
-
-        {/* TAB NỘI DUNG ĐIỂM DỪNG QL19 */}
-        {activeTab === 'stops' && <AdminStopsTab />}
-
-        {/* TAB NỘI DUNG CÀI ĐẶT TOÀN DIỆN */}
-        {activeTab === 'settings' && <AdminSettingsTab />}
 
         {/* Thông báo Thành công / Thất bại */}
         {successMessage && (
@@ -681,7 +510,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <span>Danh Sách Hình Ảnh Trong Thư Viện ({filteredImages.length})</span>
                   </h3>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Quản lý các ảnh đang hiển thị công khai trên website. Bấm "Sửa" để thay đổi hình ảnh & nội dung, bấm "Xóa" để gỡ bỏ tức thì.
+                    Quản lý các ảnh đang hiển thị công khai trên website. Bấm "Xóa" để gỡ bỏ tức thì.
                   </p>
                 </div>
 
@@ -739,19 +568,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             alt={img.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
-                          <div className="absolute top-2 left-2 flex flex-col gap-1">
+                          <div className="absolute top-2 left-2">
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md text-amber-400 border border-slate-700">
                               {img.category === 'fleet' && 'Dàn Xe'}
                               {img.category === 'interior' && 'Nội Thất'}
                               {img.category === 'journey' && 'Hành Trình'}
-                              {img.category === 'station' && 'Trạm Dừng & Ẩm Thực'}
+                              {img.category === 'station' && 'Phòng Chờ'}
                             </span>
-                            {img.isFeatured && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 flex items-center gap-1 w-max shadow-sm">
-                                <Sparkles className="w-2.5 h-2.5" />
-                                <span>Nổi bật</span>
-                              </span>
-                            )}
                           </div>
                         </div>
 
@@ -771,40 +594,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </div>
                       </div>
 
-                      {/* Nút Xem gốc, Sửa & Xóa */}
-                      <div className="p-3 pt-2 border-t border-slate-900 flex items-center justify-between gap-1.5 mt-2">
+                      {/* Nút Xóa & Xem trước */}
+                      <div className="p-3 pt-0 border-t border-slate-900 flex items-center justify-between mt-2">
                         <a
                           href={img.url}
                           target="_blank"
                           rel="noreferrer"
                           className="text-[11px] text-slate-400 hover:text-amber-400 flex items-center gap-1 transition-colors"
-                          title="Mở ảnh gốc trong tab mới"
                         >
                           <Eye className="w-3.5 h-3.5" />
-                          <span>Gốc</span>
+                          <span>Xem gốc</span>
                         </a>
 
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            id={`btn-edit-img-${img.id}`}
-                            onClick={() => handleOpenEditModal(img)}
-                            className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
-                            title="Chỉnh sửa hình ảnh và nội dung này"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                            <span>Sửa</span>
-                          </button>
-
-                          <button
-                            id={`btn-delete-img-${img.id}`}
-                            onClick={() => setImageToDelete(img)}
-                            className="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
-                            title="Xóa hình ảnh này khỏi Landing Page"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Xóa</span>
-                          </button>
-                        </div>
+                        <button
+                          id={`btn-delete-img-${img.id}`}
+                          onClick={() => setImageToDelete(img)}
+                          className="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                          title="Xóa hình ảnh này khỏi Landing Page"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Xóa</span>
+                        </button>
                       </div>
 
                     </div>
@@ -892,267 +702,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         )}
 
       </main>
-
-      {/* Modal Chỉnh Sửa Hình Ảnh & Nội Dung */}
-      {imageToEdit && (
-        <div
-          id="modal-edit-gallery-image"
-          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
-        >
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full my-8 p-6 sm:p-8 shadow-2xl space-y-6 animate-in fade-in zoom-in-95 duration-150">
-            
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
-                  <Pencil className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-base font-bold text-white flex items-center gap-2">
-                    <span>Chỉnh Sửa Hình Ảnh & Nội Dung</span>
-                  </h4>
-                  <p className="text-xs text-slate-400">
-                    Cập nhật tiêu đề, danh mục, mô tả hoặc thay đổi hình ảnh mới
-                  </p>
-                </div>
-              </div>
-
-              <button
-                id="btn-close-edit-modal"
-                type="button"
-                onClick={handleCloseEditModal}
-                className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                title="Đóng cửa sổ"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Thông báo lỗi nếu có */}
-            {editErrorMessage && (
-              <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center gap-2 text-xs text-red-400">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{editErrorMessage}</span>
-              </div>
-            )}
-
-            {/* Form Chỉnh sửa */}
-            <form onSubmit={handleEditSubmit} className="space-y-5">
-              
-              {/* Khu vực xem trước & thay thế ảnh */}
-              <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <ImageIcon className="w-4 h-4 text-amber-400" />
-                    <span>Hình ảnh hiển thị</span>
-                  </label>
-                  {editFilePreview ? (
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                      Đã chọn ảnh mới thay thế
-                    </span>
-                  ) : (
-                    <span className="text-[11px] text-slate-400">
-                      Đang dùng ảnh hiện hành
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-                  {/* Khung xem trước ảnh */}
-                  <div className="sm:col-span-5 relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-900 border border-slate-800 shadow-inner group">
-                    <img
-                      src={editFilePreview || editCustomUrl || imageToEdit.url}
-                      alt={editTitle}
-                      className="w-full h-full object-cover"
-                    />
-                    {editFilePreview && (
-                      <div className="absolute inset-0 bg-emerald-950/40 flex items-center justify-center">
-                        <span className="text-[10px] font-bold text-emerald-300 bg-slate-950/80 px-2 py-1 rounded">
-                          Ảnh mới thay thế
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Vùng chọn ảnh mới hoặc nhập link URL */}
-                  <div className="sm:col-span-7 space-y-2.5">
-                    <input
-                      ref={editFileInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        if (e.target.files && e.target.files.length > 0) {
-                          handleEditFileChange(e.target.files[0]);
-                        }
-                      }}
-                    />
-
-                    {/* Hộp kéo thả / click để đổi ảnh */}
-                    <div
-                      onClick={() => editFileInputRef.current?.click()}
-                      onDragOver={handleEditDragOver}
-                      onDragLeave={handleEditDragLeave}
-                      onDrop={handleEditDrop}
-                      className={`p-3 rounded-xl border-2 border-dashed transition-all text-center cursor-pointer ${
-                        isEditDragging
-                          ? 'border-amber-400 bg-amber-500/10'
-                          : 'border-slate-700 hover:border-slate-600 bg-slate-900/60'
-                      }`}
-                    >
-                      <UploadCloud className="w-5 h-5 text-amber-400 mx-auto mb-1" />
-                      <p className="text-xs font-semibold text-white">
-                        {editSelectedFile ? 'Bấm để chọn file khác' : 'Chọn ảnh mới từ thiết bị để thay thế'}
-                      </p>
-                      <p className="text-[10px] text-slate-500 mt-0.5">
-                        JPG, PNG, WEBP, SVG tối đa 10MB
-                      </p>
-                    </div>
-
-                    {editSelectedFile && (
-                      <div className="flex items-center justify-between text-[11px] text-slate-300 px-1">
-                        <span className="truncate max-w-[200px] text-emerald-400 font-mono">
-                          {editSelectedFile.name}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditSelectedFile(null);
-                            setEditFilePreview(null);
-                            if (editFileInputRef.current) editFileInputRef.current.value = '';
-                          }}
-                          className="text-red-400 hover:text-red-300 underline cursor-pointer"
-                        >
-                          Giữ ảnh cũ
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Hoặc chỉnh sửa link URL trực tiếp */}
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                        Hoặc đường dẫn ảnh trực tiếp (URL / file SVG):
-                      </label>
-                      <input
-                        id="input-edit-custom-url"
-                        type="text"
-                        value={editCustomUrl}
-                        onChange={(e) => {
-                          setEditCustomUrl(e.target.value);
-                          if (editSelectedFile) {
-                            setEditSelectedFile(null);
-                            setEditFilePreview(null);
-                          }
-                        }}
-                        placeholder="/images/... hoặc https://..."
-                        className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500 font-mono"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Các trường nội dung */}
-              <div className="space-y-4">
-                {/* Tiêu đề */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
-                    Tiêu đề hình ảnh <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    id="input-edit-title"
-                    type="text"
-                    required
-                    value={editTitle}
-                    onChange={(e) => setEditTitle(e.target.value)}
-                    placeholder="Nhập tiêu đề hình ảnh..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all placeholder-slate-500"
-                  />
-                </div>
-
-                {/* Phân loại danh mục */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
-                    Phân loại danh mục <span className="text-red-400">*</span>
-                  </label>
-                  <select
-                    id="select-edit-category"
-                    value={editCategory}
-                    onChange={(e) => setEditCategory(e.target.value as GalleryImage['category'])}
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all"
-                  >
-                    <option value="fleet">Dàn Xe Limousine (Ngoại thất, xe xuất bến)</option>
-                    <option value="interior">Nội Thất & Tiện Nghi (Giường massage, TV, ánh sao)</option>
-                    <option value="journey">Hành Trình Chuyến Đi (Hành khách, tài xế, cung đường)</option>
-                    <option value="station">Phòng Chờ, Trạm Dừng Nghỉ & Ẩm Thực</option>
-                  </select>
-                </div>
-
-                {/* Chú thích hình ảnh (Caption) */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
-                    Chú thích chi tiết (Caption)
-                  </label>
-                  <textarea
-                    id="textarea-edit-caption"
-                    rows={3}
-                    value={editCaption}
-                    onChange={(e) => setEditCaption(e.target.value)}
-                    placeholder="Nhập mô tả chi tiết của bức ảnh..."
-                    className="w-full px-4 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all placeholder-slate-500 resize-none"
-                  />
-                </div>
-
-                {/* Trạng thái ảnh nổi bật */}
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <input
-                    id="checkbox-edit-featured"
-                    type="checkbox"
-                    checked={editIsFeatured}
-                    onChange={(e) => setEditIsFeatured(e.target.checked)}
-                    className="w-4 h-4 rounded text-amber-500 bg-slate-900 border-slate-700 focus:ring-amber-500 cursor-pointer"
-                  />
-                  <label htmlFor="checkbox-edit-featured" className="text-xs text-slate-300 font-semibold cursor-pointer">
-                    Đánh dấu là <span className="text-amber-400">Hình ảnh nổi bật</span> (Ưu tiên hiển thị trên trang chủ)
-                  </label>
-                </div>
-              </div>
-
-              {/* Nút hành động Modal */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
-                <button
-                  id="btn-cancel-edit-modal"
-                  type="button"
-                  onClick={handleCloseEditModal}
-                  className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors cursor-pointer"
-                >
-                  Hủy bỏ
-                </button>
-                <button
-                  id="btn-save-edit-modal"
-                  type="submit"
-                  disabled={isEditSubmitting}
-                  className="px-6 py-2.5 rounded-xl font-bold text-xs text-slate-950 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  {isEditSubmitting ? (
-                    <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-slate-950" />
-                      <span>Đang lưu...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-slate-950 stroke-[2.5]" />
-                      <span>Lưu Cập Nhật</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-            </form>
-
-          </div>
-        </div>
-      )}
 
       {/* Modal Xác Nhận Xóa Ảnh */}
       {imageToDelete && (

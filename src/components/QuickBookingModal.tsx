@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { BookingSearchQuery, RouteSchedule } from '../types';
 import { X, Phone, CheckCircle2, Bus, Calendar, MapPin, Armchair, Sparkles } from 'lucide-react';
-import { configService } from '../services/configService';
 
 interface QuickBookingModalProps {
   isOpen: boolean;
@@ -16,13 +15,6 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
   searchQuery,
   selectedRoute,
 }) => {
-  const [config, setConfig] = useState(configService.getConfig());
-
-  useEffect(() => {
-    const unsub = configService.subscribe((updated) => setConfig(updated));
-    return () => unsub();
-  }, []);
-
   if (!isOpen) return null;
 
   const [customerName, setCustomerName] = useState('');
@@ -32,24 +24,24 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
   const [isSuccess, setIsSuccess] = useState(false);
   const [bookingCode, setBookingCode] = useState('');
 
-  // Giá vé niêm yết
-  const unitPrice = selectedRoute ? selectedRoute.price : config.defaultTicketPrice;
+  // Giá vé cơ bản
+  const unitPrice = selectedRoute ? selectedRoute.price : 200000;
   const totalPrice = unitPrice * selectedSeats.length;
 
-  const originText = selectedRoute ? selectedRoute.origin : searchQuery?.origin || 'Ia Grai, Gia Lai';
-  const destText = selectedRoute ? selectedRoute.destination : searchQuery?.destination || 'Hoài Ân, Bình Định';
+  const originText = selectedRoute ? selectedRoute.origin : searchQuery?.origin || 'Hà Nội';
+  const destText = selectedRoute ? selectedRoute.destination : searchQuery?.destination || 'Nam Định';
   const dateText = searchQuery?.departureDate || new Date().toISOString().split('T')[0];
 
-  // Danh sách các vị trí ghế VIP trên Limousine JAC Sunray 81H-037.61
+  // Danh sách các phòng mô phỏng
   const cabins = [
-    { id: 'VIP-01', name: 'Ghế 01 (Cạnh cửa)', available: true },
-    { id: 'VIP-02', name: 'Ghế 02', available: false },
-    { id: 'VIP-03', name: 'Ghế 03 (Khoang giữa)', available: true },
-    { id: 'VIP-04', name: 'Ghế 04', available: true },
-    { id: 'VIP-05', name: 'Ghế 05 (Khoang giữa)', available: true },
-    { id: 'VIP-06', name: 'Ghế 06', available: false },
-    { id: 'VIP-07', name: 'Ghế 07 (Hàng sau)', available: true },
-    { id: 'VIP-08', name: 'Ghế 08 (Hàng sau)', available: true },
+    { id: 'VIP-01', name: 'Phòng 01 (Tầng 1)', available: true },
+    { id: 'VIP-02', name: 'Phòng 02 (Tầng 1)', available: false },
+    { id: 'VIP-03', name: 'Phòng 03 (Tầng 1)', available: true },
+    { id: 'VIP-04', name: 'Phòng 04 (Tầng 1)', available: true },
+    { id: 'VIP-05', name: 'Phòng 05 (Tầng 2)', available: true },
+    { id: 'VIP-06', name: 'Phòng 06 (Tầng 2)', available: false },
+    { id: 'VIP-07', name: 'Phòng 07 (Tầng 2)', available: true },
+    { id: 'VIP-08', name: 'Phòng 08 (Tầng 2)', available: true },
   ];
 
   const toggleSeat = (id: string, available: boolean) => {
@@ -66,7 +58,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
   const handleBookingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerPhone || !customerName) {
-      alert('Vui lòng nhập họ tên và số điện thoại để nhà xe liên hệ đón khách.');
+      alert('Vui lòng nhập họ tên và số điện thoại để nhà xe liên hệ gửi vé.');
       return;
     }
     const code = `HM-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -77,29 +69,29 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
   return (
     <div
       id="booking-modal-overlay"
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-xl bg-[#111726] border border-white/[0.12] rounded-3xl shadow-2xl overflow-hidden my-6 text-white">
+      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden my-8">
         
         {/* Header Modal */}
-        <div className="bg-[#0b0f19] p-5 border-b border-white/[0.08] flex items-center justify-between">
+        <div className="bg-slate-950 p-5 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 text-amber-400 border border-amber-500/30 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
               <Bus className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-black text-white">
-                {isSuccess ? 'Đặt Vé Giữ Chỗ Thành Công!' : `Đặt Vé Xe Limousine ${config.brandName}`}
+              <h3 className="text-base sm:text-lg font-bold text-white">
+                {isSuccess ? 'Đặt Chỗ Thành Công!' : 'Đặt Vé Xe Hồng Mạnh'}
               </h3>
-              <p className="text-xs text-amber-400/90 font-medium">
-                {isSuccess ? 'Mã đặt chỗ của bạn đã được ghi nhận' : `${config.vehicleModel} ${config.licensePlate} (${config.subTitle})`}
+              <p className="text-xs text-slate-400">
+                {isSuccess ? 'Hệ thống đã ghi nhận mã đặt chỗ của bạn' : 'Giữ chỗ trực tuyến an toàn • Thanh toán khi lên xe'}
               </p>
             </div>
           </div>
           <button
             id="btn-close-booking-modal"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -109,49 +101,49 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
         <div className="p-6">
           {isSuccess ? (
             /* Màn hình thành công */
-            <div className="text-center py-4 space-y-4">
-              <div className="w-16 h-16 rounded-3xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/10">
-                <CheckCircle2 className="w-9 h-9" />
+            <div className="text-center py-6 space-y-4">
+              <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-2">
+                <CheckCircle2 className="w-10 h-10" />
               </div>
               <h4 className="text-xl font-black text-white">Xác Nhận Giữ Chỗ Thành Công!</h4>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-                Cảm ơn quý khách <strong className="text-white">{customerName}</strong>. Tổng đài viên Nhà xe {config.brandName} sẽ gọi đến số <strong className="text-amber-400">{customerPhone}</strong> trong vòng 5 phút để xác nhận điểm đón chính xác.
+              <p className="text-sm text-slate-300 max-w-md mx-auto">
+                Cảm ơn quý khách <strong className="text-white">{customerName}</strong>. Tổng đài viên Nhà xe Hồng Mạnh sẽ gọi điện xác nhận trong vòng 5 phút.
               </p>
 
-              <div className="p-4 rounded-2xl bg-[#090d16] border border-white/[0.08] max-w-md mx-auto text-left space-y-2 text-xs">
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Mã đặt vé:</span>
-                  <span className="font-mono font-black text-amber-400 text-sm">{bookingCode}</span>
+              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 max-w-md mx-auto text-left space-y-2">
+                <div className="flex justify-between text-xs text-slate-400">
+                  <span>Mã đặt vé:</span>
+                  <span className="font-mono font-bold text-amber-400 text-sm">{bookingCode}</span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Hành trình:</span>
-                  <span className="text-white font-bold">{originText} ➔ {destText}</span>
+                <div className="flex justify-between text-xs text-slate-400">
+                  <span>Tuyến đường:</span>
+                  <span className="text-white font-medium">{originText} ➔ {destText}</span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Ngày đi:</span>
+                <div className="flex justify-between text-xs text-slate-400">
+                  <span>Ngày đi:</span>
                   <span className="text-white font-medium">{dateText}</span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Vị trí ghế VIP:</span>
-                  <span className="text-amber-300 font-extrabold">{selectedSeats.join(', ')}</span>
+                <div className="flex justify-between text-xs text-slate-400">
+                  <span>Vị trí phòng:</span>
+                  <span className="text-amber-300 font-bold">{selectedSeats.join(', ')}</span>
                 </div>
-                <div className="flex justify-between items-center pt-2.5 border-t border-white/[0.08] text-sm">
-                  <span className="text-slate-300 font-medium">Tổng tiền vé niêm yết:</span>
-                  <span className="font-black text-amber-400 text-base">{totalPrice.toLocaleString('vi-VN')} đ</span>
+                <div className="flex justify-between text-xs text-slate-400 pt-2 border-t border-slate-800">
+                  <span>Tổng tiền thanh toán:</span>
+                  <span className="text-base font-black text-amber-400">{totalPrice.toLocaleString('vi-VN')} đ</span>
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
                 <a
-                  href={`tel:${config.hotline1.replace(/[^0-9]/g, '')}`}
-                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 hover:bg-amber-300 transition-colors shadow-lg shadow-amber-500/25"
+                  href="tel:19006886"
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 hover:bg-amber-300 transition-colors"
                 >
                   <Phone className="w-4 h-4" />
-                  <span>Gọi Hotline {config.hotline1} xác nhận ngay</span>
+                  <span>Gọi Hotline 1900 6886 xác nhận ngay</span>
                 </a>
                 <button
                   onClick={onClose}
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/[0.06] text-slate-300 font-bold text-xs hover:bg-white/[0.1] transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm hover:bg-slate-700 transition-colors"
                 >
                   Đóng cửa sổ
                 </button>
@@ -160,30 +152,26 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
           ) : (
             /* Form Đặt Vé */
             <form onSubmit={handleBookingSubmit} className="space-y-5">
-              
               {/* Tóm tắt lộ trình */}
-              <div className="p-3.5 rounded-2xl bg-[#090d16] border border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-amber-400" />
                   <span className="text-white font-bold">{originText}</span>
                   <span className="text-slate-500">➔</span>
                   <span className="text-white font-bold">{destText}</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-slate-400 font-medium">
-                  <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                <div className="flex items-center gap-1.5 text-slate-400">
+                  <Calendar className="w-3.5 h-3.5 text-slate-400" />
                   <span>{dateText}</span>
                 </div>
               </div>
 
-              {/* Sơ đồ chọn ghế VIP */}
+              {/* Sơ đồ chọn phòng / giường */}
               <div>
-                <label className="block text-xs font-bold text-slate-200 mb-2 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Armchair className="w-4 h-4 text-amber-400" /> Chọn Vị Trí Ghế Da VIP
-                  </span>
-                  <span className="text-[11px] text-amber-400 font-normal">Đã chọn: {selectedSeats.join(', ')}</span>
+                <label className="block text-xs font-bold text-slate-300 mb-2 flex items-center gap-1.5">
+                  <Armchair className="w-4 h-4 text-amber-400" /> Chọn Vị Trí Giường/Cabin VIP
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {cabins.map((cabin) => {
                     const isSelected = selectedSeats.includes(cabin.id);
                     return (
@@ -192,16 +180,16 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                         type="button"
                         onClick={() => toggleSeat(cabin.id, cabin.available)}
                         disabled={!cabin.available}
-                        className={`p-2.5 rounded-2xl text-center border transition-all text-xs font-medium cursor-pointer ${
+                        className={`p-2.5 rounded-xl text-left border transition-all text-xs font-medium cursor-pointer ${
                           !cabin.available
-                            ? 'bg-black/30 border-white/[0.04] text-slate-600 cursor-not-allowed line-through'
+                            ? 'bg-slate-950/40 border-slate-800 text-slate-600 cursor-not-allowed line-through'
                             : isSelected
-                            ? 'bg-amber-400 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/20'
-                            : 'bg-[#090d16] border-white/[0.08] text-slate-300 hover:border-amber-400/40'
+                            ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold shadow-md'
+                            : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
                         }`}
                       >
-                        <div className="font-extrabold">{cabin.id}</div>
-                        <div className={`text-[10px] ${isSelected ? 'text-slate-950 font-bold' : 'text-slate-500'}`}>
+                        <div className="font-bold">{cabin.id}</div>
+                        <div className={`text-[10px] ${isSelected ? 'text-slate-950' : 'text-slate-500'}`}>
                           {cabin.available ? (isSelected ? 'Đã chọn' : 'Còn trống') : 'Đã bán'}
                         </div>
                       </button>
@@ -210,11 +198,11 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                 </div>
               </div>
 
-              {/* Thông tin khách hàng */}
+              {/* Nhập Thông tin liên hệ */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Họ và tên hành khách <span className="text-amber-400">*</span>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Họ và tên hành khách <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -222,39 +210,39 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                     placeholder="Ví dụ: Nguyễn Văn An"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Số điện thoại nhận vé <span className="text-amber-400">*</span>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Số điện thoại nhận vé SMS <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="tel"
                     required
-                    placeholder="0981xxxxxx"
+                    placeholder="0988xxxxxx"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
-                  Điểm đón mong muốn (hoặc địa chỉ đón tận nhà)
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Điểm đón mong muốn (hoặc ghi chú đón tận nhà)
                 </label>
                 <input
                   type="text"
-                  placeholder="Ví dụ: 32A Nguyễn Trãi, Ia Kha hoặc khách sạn Pleiku..."
+                  placeholder="Ví dụ: Cổng Bến xe Mỹ Đình, ngã tư Nam Định..."
                   value={pickupPoint}
                   onChange={(e) => setPickupPoint(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
 
               {/* Tạm tính & Nút Đặt */}
-              <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between">
+              <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="text-xs text-slate-400 block">Tạm tính ({selectedSeats.length} vé):</span>
                   <span className="text-xl font-black text-amber-400">
@@ -262,12 +250,14 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                   </span>
                 </div>
 
-                <button
-                  type="submit"
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition-all cursor-pointer transform hover:-translate-y-0.5"
-                >
-                  Xác Nhận Giữ Chỗ
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-bold text-sm hover:from-amber-300 hover:to-orange-400 transition-all shadow-lg shadow-amber-500/20 cursor-pointer"
+                  >
+                    Xác Nhận Giữ Vé
+                  </button>
+                </div>
               </div>
             </form>
           )}
