@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="60%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+    <linearGradient id="groundGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="40%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="carBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="15%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#f8fafc"/>
+      <stop offset="85%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="plateGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#facc15"/>
+    </linearGradient>
+    <linearGradient id="chromeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <filter id="carShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="15"/>
+      <feOffset dx="0" dy="18" result="offsetblur"/>
+      <feFlood flood-color="#000000" flood-opacity="0.4"/>
+      <feComposite in2="offsetblur" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Nền trời & bãi đậu xe -->
+  <rect width="1200" height="500" fill="url(#skyGrad)"/>
+  <rect y="500" width="1200" height="300" fill="url(#groundGrad)"/>
+  
+  <!-- Dãy núi mờ xa xa Gia Lai -->
+  <path d="M0 480 Q 200 420, 450 460 T 900 430 T 1200 470 L 1200 500 L 0 500 Z" fill="#94a3b8" opacity="0.4"/>
+  <path d="M0 490 Q 300 450, 650 480 T 1200 475 L 1200 500 L 0 500 Z" fill="#64748b" opacity="0.3"/>
+
+  <!-- Vạch kẻ đường -->
+  <line x1="150" y1="750" x2="400" y2="520" stroke="#f1f5f9" stroke-width="4" stroke-dasharray="25,15" opacity="0.4"/>
+  <line x1="1050" y1="750" x2="800" y2="520" stroke="#f1f5f9" stroke-width="4" stroke-dasharray="25,15" opacity="0.4"/>
+
+  <!-- Bóng thân xe -->
+  <ellipse cx="600" cy="715" rx="360" ry="40" fill="#090d16" opacity="0.6" filter="blur(10px)"/>
+
+  <!-- THÂN XE JAC SUNRAY (Phía sau) -->
+  <g filter="url(#carShadow)">
+    <!-- Trần xe và vòm nóc -->
+    <path d="M 330 200 Q 600 160 870 200 L 885 660 Q 885 680 860 680 L 340 680 Q 315 680 315 660 Z" fill="url(#carBodyGrad)"/>
+
+    <!-- Nóc xe cao Limousine (High Roof) -->
+    <path d="M 345 200 Q 600 170 855 200 L 860 235 Q 600 215 340 235 Z" fill="#e2e8f0"/>
+    <!-- Đèn báo phanh trên cao (High mount brake light) -->
+    <rect x="550" y="210" width="100" height="12" rx="4" fill="#dc2626"/>
+    <rect x="560" y="213" width="80" height="6" rx="2" fill="#f87171"/>
+
+    <!-- Gờ nóc & đường dập nổi sườn xe -->
+    <path d="M 320 250 L 320 650" stroke="#94a3b8" stroke-width="3" fill="none"/>
+    <path d="M 880 250 L 880 650" stroke="#cbd5e1" stroke-width="3" fill="none"/>
+
+    <!-- CỬA KÍNH HẬU (Phủ phim cách nhiệt tối màu cao cấp) -->
+    <rect x="345" y="245" width="510" height="230" rx="14" fill="url(#glassGrad)"/>
+    <path d="M 600 245 L 600 475" stroke="#0f172a" stroke-width="8"/> <!-- Khe chia đôi cánh cửa sau -->
+
+    <!-- Cần gạt nước kính sau -->
+    <line x1="450" y1="465" x2="480" y2="410" stroke="#000" stroke-width="5" stroke-linecap="round"/>
+    <line x1="750" y1="465" x2="720" y2="410" stroke="#000" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- DECAL CHỮ NỔI TIẾNG CỦA XE HỒNG MẠNH TRÊN KÍNH SAU -->
+    <!-- Chữ HỒNG - MẠNH màu vàng rực rỡ -->
+    <text x="600" y="325" font-family="'Arial Black', Impact, sans-serif" font-weight="900" font-size="44" fill="#facc15" text-anchor="middle" letter-spacing="4" filter="drop-shadow(0px 2px 4px rgba(0,0,0,0.8))">
+      HỒNG - MẠNH
+    </text>
+
+    <!-- Số điện thoại Hotline màu vàng nổi bật -->
+    <text x="600" y="380" font-family="'Arial Black', sans-serif" font-weight="900" font-size="34" fill="#facc15" text-anchor="middle" letter-spacing="2" filter="drop-shadow(0px 2px 4px rgba(0,0,0,0.8))">
+      0981.52.4444
+    </text>
+
+    <!-- Biểu tượng điện thoại viền vàng -->
+    <rect x="420" y="398" width="360" height="34" rx="17" fill="rgba(250, 204, 21, 0.15)" stroke="#facc15" stroke-width="1.5"/>
+    <text x="600" y="421" font-family="sans-serif" font-weight="bold" font-size="16" fill="#fef08a" text-anchor="middle" letter-spacing="1">
+      GIA LAI ⇄ BÌNH ĐỊNH (IA GRAI ⇄ HOÀI ÂN)
+    </text>
+
+    <!-- KHE CỬA ĐÔI SAU -->
+    <line x1="600" y1="475" x2="600" y2="675" stroke="#94a3b8" stroke-width="4"/>
+
+    <!-- Tay nắm mở cửa sau -->
+    <rect x="575" y="525" width="20" height="45" rx="5" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+    <rect x="605" y="530" width="16" height="35" rx="4" fill="#475569"/>
+
+    <!-- CHỮ "XE HỢP ĐỒNG" MÀU VÀNG Ở CỬA DƯỚI (Như ảnh xe thật) -->
+    <rect x="450" y="495" width="300" height="32" rx="6" fill="#1e293b"/>
+    <text x="600" y="517" font-family="'Arial Black', sans-serif" font-weight="900" font-size="18" fill="#facc15" text-anchor="middle" letter-spacing="3">
+      XE HỢP ĐỒNG
+    </text>
+
+    <!-- BIỂN SỐ XE MÀU VÀNG THƯƠNG MẠI CHUẨN: 81H - 037.61 -->
+    <rect x="510" y="560" width="180" height="80" rx="8" fill="url(#plateGrad)" stroke="#1e293b" stroke-width="3"/>
+    <rect x="515" y="565" width="170" height="70" rx="5" fill="none" stroke="#000000" stroke-width="1.5"/>
+    <text x="600" y="595" font-family="'Arial Black', sans-serif" font-weight="900" font-size="26" fill="#000000" text-anchor="middle" letter-spacing="3">
+      81H
+    </text>
+    <text x="600" y="625" font-family="'Arial Black', sans-serif" font-weight="900" font-size="28" fill="#000000" text-anchor="middle" letter-spacing="4">
+      037.61
+    </text>
+
+    <!-- LOGO JAC & CHROME BADGE SUNRAY / ABS + EBD (Như ảnh thật) -->
+    <g transform="translate(365, 505)">
+      <!-- Badge SUNRAY -->
+      <rect width="90" height="24" rx="4" fill="url(#chromeGrad)" stroke="#64748b" stroke-width="1"/>
+      <text x="45" y="17" font-family="sans-serif" font-weight="bold" font-size="13" fill="#0f172a" text-anchor="middle" letter-spacing="1">
+        SUNRAY
+      </text>
+    </g>
+
+    <g transform="translate(745, 505)">
+      <!-- Badge ABS + EBD -->
+      <rect width="90" height="24" rx="4" fill="url(#chromeGrad)" stroke="#64748b" stroke-width="1"/>
+      <text x="45" y="16" font-family="sans-serif" font-weight="bold" font-size="11" fill="#0f172a" text-anchor="middle">
+        ABS + EBD
+      </text>
+    </g>
+
+    <!-- CỤM ĐÈN HẬU XE JAC SUNRAY (Dọc 2 bên đuôi xe) -->
+    <!-- Cụm đèn hậu trái -->
+    <rect x="315" y="440" width="28" height="170" rx="8" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/>
+    <rect x="318" y="445" width="22" height="50" rx="4" fill="#dc2626"/> <!-- Đèn phanh -->
+    <rect x="318" y="505" width="22" height="40" rx="4" fill="#f59e0b"/> <!-- Xi nhan -->
+    <rect x="318" y="555" width="22" height="45" rx="4" fill="#f8fafc"/> <!-- Đèn lùi -->
+
+    <!-- Cụm đèn hậu phải -->
+    <rect x="857" y="440" width="28" height="170" rx="8" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/>
+    <rect x="860" y="445" width="22" height="50" rx="4" fill="#dc2626"/>
+    <rect x="860" y="505" width="22" height="40" rx="4" fill="#f59e0b"/>
+    <rect x="860" y="555" width="22" height="45" rx="4" fill="#f8fafc"/>
+
+    <!-- CẢN SAU (REAR BUMPER) VÀ CẢM BIẾN LÙI -->
+    <path d="M 310 655 Q 600 660 890 655 L 885 695 Q 600 705 315 695 Z" fill="#334155"/>
+    <rect x="330" y="662" width="60" height="14" rx="4" fill="#dc2626"/> <!-- Mắt phản quang trái -->
+    <rect x="810" y="662" width="60" height="14" rx="4" fill="#dc2626"/> <!-- Mắt phản quang phải -->
+    <!-- 4 Cảm biến lùi -->
+    <circle cx="430" cy="675" r="5" fill="#0f172a"/>
+    <circle cx="530" cy="678" r="5" fill="#0f172a"/>
+    <circle cx="670" cy="678" r="5" fill="#0f172a"/>
+    <circle cx="770" cy="675" r="5" fill="#0f172a"/>
+
+    <!-- LỐP XE VÀ BÁNH XE -->
+    <rect x="335" y="690" width="75" height="30" rx="10" fill="#0f172a"/>
+    <rect x="790" y="690" width="75" height="30" rx="10" fill="#0f172a"/>
+  </g>
+
+  <!-- Huy hiệu chứng thực chính thức góc ảnh -->
+  <g transform="translate(40, 40)">
+    <rect width="320" height="70" rx="16" fill="rgba(15, 23, 42, 0.85)" stroke="#facc15" stroke-width="2"/>
+    <circle cx="35" cy="35" r="18" fill="#facc15"/>
+    <path d="M 28 35 L 33 40 L 43 30" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <text x="65" y="30" font-family="sans-serif" font-weight="900" font-size="16" fill="#ffffff">HÌNH ẢNH XE CHÍNH THỨC</text>
+    <text x="65" y="50" font-family="sans-serif" font-weight="bold" font-size="13" fill="#facc15">JAC Sunray Limousine • 81H-037.61</text>
+  </g>
+</svg>

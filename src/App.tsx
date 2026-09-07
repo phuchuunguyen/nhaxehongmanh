@@ -13,6 +13,7 @@ import { Gallery } from './components/Gallery';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { Footer } from './components/Footer';
 import { QuickBookingModal } from './components/QuickBookingModal';
+import { FloatingActions } from './components/FloatingActions';
 import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { BookingSearchQuery, RouteSchedule, AdminUser } from './types';
@@ -139,7 +140,7 @@ export default function App() {
 
   // Render Landing Page mặc định
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-amber-500 selection:text-white">
+    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col selection:bg-amber-500 selection:text-slate-950 font-sans">
       {/* Navbar Header */}
       <Navbar
         onOpenBooking={() => setIsBookingModalOpen(true)}
@@ -155,17 +156,17 @@ export default function App() {
           onQuickCall={handleQuickCall}
         />
 
-        {/* 2. Giới thiệu: Uy tín, kinh nghiệm 10+ năm và cam kết */}
-        <AboutSection />
-
-        {/* 3. Lịch trình xuất bến & Giá vé các tuyến trọng điểm */}
+        {/* 2. Lịch trình xuất bến & Sơ đồ điểm dừng Quốc Lộ 19 */}
         <ScheduleSection onSelectRoute={handleSelectRoute} />
 
-        {/* 4. Tiện ích 5 sao & Hạng phòng Limousine */}
+        {/* 3. Tiện ích 5 sao & Hạng xe Limousine VIP 81H-037.61 */}
         <FeaturesSection />
 
-        {/* 5. Thư viện hình ảnh (Gallery) tự động fetch từ Database/Storage */}
+        {/* 4. Thư viện hình ảnh thực tế tự động đồng bộ từ Database */}
         <Gallery onNavigateToAdmin={handleNavigateToAdmin} />
+
+        {/* 5. Giới thiệu: Uy tín, kinh nghiệm 10+ năm và cam kết */}
+        <AboutSection />
 
         {/* 6. Đánh giá từ hành khách thực tế */}
         <TestimonialsSection />
@@ -173,6 +174,9 @@ export default function App() {
 
       {/* Footer chi tiết */}
       <Footer onNavigateToAdmin={handleNavigateToAdmin} />
+
+      {/* Nút Gọi Hotline & Zalo Nổi */}
+      <FloatingActions onOpenBooking={() => setIsBookingModalOpen(true)} />
 
       {/* Modal Đặt Vé Nhanh & Chọn Phòng/Ghế */}
       <QuickBookingModal

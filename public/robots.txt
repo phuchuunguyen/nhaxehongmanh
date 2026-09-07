@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nhaxehongmanh.vercel.app/sitemap.xml
