@@ -181,3 +181,33 @@ export async function deleteImageFromSupabase(id: string, storagePath?: string):
     throw error;
   }
 }
+
+/**
+ * Cập nhật thông tin ảnh trên Supabase
+ */
+export async function updateImageInSupabase(
+  id: string,
+  updates: {
+    title?: string;
+    caption?: string;
+    category?: GalleryImage['category'];
+    url?: string;
+    storage_path?: string;
+  }
+): Promise<boolean> {
+  if (!supabase) return false;
+
+  try {
+    const { error } = await supabase
+      .from('gallery_images')
+      .update(updates)
+      .eq('id', id);
+
+    if (error) throw error;
+    return true;
+  } catch (error) {
+    console.error('Lỗi khi cập nhật ảnh trên Supabase:', error);
+    return false;
+  }
+}
+
