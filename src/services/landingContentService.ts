@@ -11,7 +11,46 @@ import {
   LandingCargoRate,
   LandingAboutContent,
   LandingReviewItem,
+  HeroExperienceItem,
+  HeroVehicleStat,
 } from '../types';
+
+export const DEFAULT_HERO_EXPERIENCE: HeroExperienceItem[] = [
+  {
+    id: 'front',
+    tabLabel: 'Ngoại thất',
+    title: 'JAC Sunray VIP 2025 81H-037.61',
+    tag: 'Ngoại thất đời mới 2025',
+    url: '/images/xe-hong-manh-dau-81H03761.svg',
+  },
+  {
+    id: 'ceiling',
+    tabLabel: 'Trần LED 3D',
+    title: 'Trần LED Ánh Sao La Bàn 3D',
+    tag: 'Ánh sáng dịu êm thư giãn',
+    url: '/images/tran-xe-led-la-ban-3d.svg',
+  },
+  {
+    id: 'interior',
+    tabLabel: 'Ghế VIP',
+    title: 'Khoang Ghế Da VIP Êm Ái',
+    tag: 'Ngả lưng thoải mái, sạc điện thoại',
+    url: '/images/khoang-ghe-vip-sunray.svg',
+  },
+  {
+    id: 'map',
+    tabLabel: 'Lộ trình',
+    title: 'Cung Đường QL19 Gia Lai ⇄ Bình Định',
+    tag: 'Qua Pleiku, Đak Pơ, An Khê, Phù Cát',
+    url: '/images/ban-do-quoc-lo-19.svg',
+  },
+];
+
+export const DEFAULT_VEHICLE_STATS: HeroVehicleStat[] = [
+  { label: 'Dòng xe', value: 'JAC Sunray VIP', highlight: false },
+  { label: 'Thời gian chạy', value: '~3h30 - 3h45', highlight: true },
+  { label: 'Cự ly', value: '~190 km (QL19)', highlight: false },
+];
 
 export const DEFAULT_LANDING_CONTENT: LandingContent = {
   visibility: {
@@ -35,6 +74,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       'Nước suối, khăn lạnh miễn phí',
       'Bác tài thâm niên, an toàn 100%',
     ],
+    experienceTitle: 'Trải nghiệm thực tế xe 81H-037.61',
+    experienceShowcase: DEFAULT_HERO_EXPERIENCE,
+    vehicleStats: DEFAULT_VEHICLE_STATS,
   },
   features: [
     {
@@ -175,11 +217,22 @@ class LandingContentService {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
+        const heroData = parsed.hero || {};
         return {
           ...DEFAULT_LANDING_CONTENT,
           ...parsed,
           visibility: { ...DEFAULT_LANDING_CONTENT.visibility, ...(parsed.visibility || {}) },
-          hero: { ...DEFAULT_LANDING_CONTENT.hero, ...(parsed.hero || {}) },
+          hero: {
+            ...DEFAULT_LANDING_CONTENT.hero,
+            ...heroData,
+            experienceTitle: heroData.experienceTitle || DEFAULT_LANDING_CONTENT.hero.experienceTitle,
+            experienceShowcase: (heroData.experienceShowcase && heroData.experienceShowcase.length > 0)
+              ? heroData.experienceShowcase
+              : DEFAULT_HERO_EXPERIENCE,
+            vehicleStats: (heroData.vehicleStats && heroData.vehicleStats.length > 0)
+              ? heroData.vehicleStats
+              : DEFAULT_VEHICLE_STATS,
+          },
           about: { ...DEFAULT_LANDING_CONTENT.about, ...(parsed.about || {}) },
         };
       }

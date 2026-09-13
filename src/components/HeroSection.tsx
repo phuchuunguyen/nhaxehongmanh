@@ -44,31 +44,57 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     };
   }, []);
 
-  // Tab chuyển đổi hình ảnh xe trực quan ngay trên Hero
-  const [previewTab, setPreviewTab] = useState<'front' | 'ceiling' | 'interior' | 'map'>('front');
+  // Danh sách hình ảnh trải nghiệm thực tế xe lấy từ cấu hình Admin
+  const showcaseList = (landingContent.hero.experienceShowcase && landingContent.hero.experienceShowcase.length > 0)
+    ? landingContent.hero.experienceShowcase
+    : [
+        {
+          id: 'front',
+          tabLabel: 'Ngoại thất',
+          url: '/images/xe-hong-manh-dau-81H03761.svg',
+          title: `${config.vehicleModel} ${config.licensePlate}`,
+          tag: 'Ngoại thất đời mới 2025',
+        },
+        {
+          id: 'ceiling',
+          tabLabel: 'Trần LED 3D',
+          url: '/images/tran-xe-led-la-ban-3d.svg',
+          title: 'Trần LED Ánh Sao La Bàn 3D',
+          tag: 'Ánh sáng dịu êm thư giãn',
+        },
+        {
+          id: 'interior',
+          tabLabel: 'Ghế VIP',
+          url: '/images/khoang-ghe-vip-sunray.svg',
+          title: 'Ghế Bọc Da VIP Êm Ái',
+          tag: 'Ngả lưng thoải mái, sạc điện thoại',
+        },
+        {
+          id: 'map',
+          tabLabel: 'Lộ trình',
+          url: '/images/ban-do-quoc-lo-19.svg',
+          title: 'Cung Đường QL19 Gia Lai ⇄ Bình Định',
+          tag: 'Qua Pleiku, Đak Pơ, An Khê, Phù Cát',
+        },
+      ];
 
-  const previewImages = {
-    front: {
-      url: '/images/xe-hong-manh-dau-81H03761.svg',
-      title: `${config.vehicleModel} ${config.licensePlate}`,
-      tag: 'Ngoại thất đời mới 2025',
-    },
-    ceiling: {
-      url: '/images/tran-xe-led-la-ban-3d.svg',
-      title: 'Trần LED Ánh Sao La Bàn 3D',
-      tag: 'Ánh sáng dịu êm thư giãn',
-    },
-    interior: {
-      url: '/images/khoang-ghe-vip-sunray.svg',
-      title: 'Ghế Bọc Da VIP Êm Ái',
-      tag: 'Ngả lưng thoải mái, sạc điện thoại',
-    },
-    map: {
-      url: '/images/ban-do-quoc-lo-19.svg',
-      title: 'Cung Đường QL19 Gia Lai ⇄ Bình Định',
-      tag: 'Qua Pleiku, Đak Pơ, An Khê, Phù Cát',
-    },
-  };
+  const [activeTabId, setActiveTabId] = useState(showcaseList[0]?.id || 'front');
+
+  useEffect(() => {
+    if (showcaseList.length > 0 && !showcaseList.some((item) => item.id === activeTabId)) {
+      setActiveTabId(showcaseList[0].id);
+    }
+  }, [showcaseList, activeTabId]);
+
+  const currentShowcase = showcaseList.find((item) => item.id === activeTabId) || showcaseList[0];
+  const experienceTitle = landingContent.hero.experienceTitle || `Trải nghiệm thực tế xe ${config.licensePlate}`;
+  const vehicleStats = (landingContent.hero.vehicleStats && landingContent.hero.vehicleStats.length > 0)
+    ? landingContent.hero.vehicleStats
+    : [
+        { label: 'Dòng xe', value: 'JAC Sunray VIP', highlight: false },
+        { label: 'Thời gian chạy', value: '~3h30 - 3h45', highlight: true },
+        { label: 'Cự ly', value: '~190 km (QL19)', highlight: false },
+      ];
 
   const handleSwapRoute = () => {
     const temp = origin;
@@ -164,65 +190,35 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Thanh Tab Chuyển Góc Nhìn Trực Quan */}
             <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                <div className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
                 <span className="text-xs font-extrabold uppercase tracking-wider text-slate-300">
-                  Trải nghiệm thực tế xe {config.licensePlate}
+                  {experienceTitle}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/[0.06]">
-                <button
-                  type="button"
-                  onClick={() => setPreviewTab('front')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    previewTab === 'front'
-                      ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Ngoại thất
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewTab('ceiling')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    previewTab === 'ceiling'
-                      ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Trần LED 3D
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewTab('interior')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    previewTab === 'interior'
-                      ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Ghế VIP
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewTab('map')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    previewTab === 'map'
-                      ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Lộ trình
-                </button>
+              <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/[0.06] overflow-x-auto max-w-[60%] sm:max-w-none">
+                {showcaseList.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTabId(item.id)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                      activeTabId === item.id
+                        ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {item.tabLabel}
+                  </button>
+                ))}
               </div>
             </div>
 
             {/* Khung Ảnh Lớn Tương Tác */}
             <div className="relative aspect-[16/10] my-4 rounded-2xl overflow-hidden bg-black/50 border border-white/[0.06]">
               <img
-                src={previewImages[previewTab].url}
-                alt={previewImages[previewTab].title}
+                src={currentShowcase?.url || '/images/xe-hong-manh-dau-81H03761.svg'}
+                alt={currentShowcase?.title || 'Ảnh xe Hồng Mạnh'}
                 referrerPolicy="no-referrer"
                 onError={(e) => {
                   const target = e.currentTarget;
@@ -237,10 +233,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between p-3 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/[0.1]">
                 <div>
                   <div className="text-xs font-extrabold text-white">
-                    {previewImages[previewTab].title}
+                    {currentShowcase?.title}
                   </div>
                   <div className="text-[11px] text-amber-400 font-medium">
-                    {previewImages[previewTab].tag}
+                    {currentShowcase?.tag}
                   </div>
                 </div>
 
@@ -251,20 +247,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             {/* Thông số & Tuyến chính dưới ảnh */}
-            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-white/[0.08] text-center">
-              <div className="p-2 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-                <div className="text-[11px] text-slate-400">Dòng xe</div>
-                <div className="text-xs font-bold text-white mt-0.5">JAC Sunray VIP</div>
+            {vehicleStats.length > 0 && (
+              <div
+                className={`grid gap-3 pt-3 border-t border-white/[0.08] text-center ${
+                  vehicleStats.length === 1
+                    ? 'grid-cols-1'
+                    : vehicleStats.length === 2
+                    ? 'grid-cols-2'
+                    : vehicleStats.length === 4
+                    ? 'grid-cols-2 sm:grid-cols-4'
+                    : 'grid-cols-3'
+                }`}
+              >
+                {vehicleStats.map((stat, idx) => (
+                  <div key={idx} className="p-2 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+                    <div className="text-[11px] text-slate-400">{stat.label}</div>
+                    <div className={`text-xs font-bold mt-0.5 ${stat.highlight ? 'text-amber-400' : 'text-white'}`}>
+                      {stat.value}
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="p-2 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-                <div className="text-[11px] text-slate-400">Thời gian chạy</div>
-                <div className="text-xs font-bold text-amber-400 mt-0.5">~3h30 - 3h45</div>
-              </div>
-              <div className="p-2 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-                <div className="text-[11px] text-slate-400">Cự ly</div>
-                <div className="text-xs font-bold text-white mt-0.5">~190 km (QL19)</div>
-              </div>
-            </div>
+            )}
 
           </div>
 

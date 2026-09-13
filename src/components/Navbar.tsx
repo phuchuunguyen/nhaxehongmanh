@@ -127,11 +127,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               {/* Huy hiệu Logo thương hiệu Hồng Mạnh */}
               <div className="relative">
-                <img
-                  src="/images/logo-hong-manh.png"
-                  alt={`Logo Nhà Xe ${config.brandName}`}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover shadow-lg shadow-amber-500/25 group-hover:scale-105 transition-all duration-300 border border-amber-400/50 bg-[#090d16]"
-                />
+                {config.showLogo !== false && config.logoUrl ? (
+                  <img
+                    src={config.logoUrl}
+                    alt={`Logo Nhà Xe ${config.brandName}`}
+                    className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover shadow-lg shadow-amber-500/25 group-hover:scale-105 transition-all duration-300 border border-amber-400/50 bg-[#090d16]"
+                    onError={(e) => {
+                      e.currentTarget.src = '/images/logo-hong-manh.png';
+                    }}
+                  />
+                ) : (
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-amber-500/25 group-hover:scale-105 transition-all duration-300">
+                    <Bus className="w-5 h-5 stroke-[2.5]" />
+                  </div>
+                )}
                 <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#080d1a] shadow-sm animate-pulse" />
               </div>
 

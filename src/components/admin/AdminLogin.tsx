@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, User, Eye, EyeOff, ShieldCheck, ArrowLeft, Bus, AlertCircle } from 'lucide-react';
 import { AdminUser } from '../../types';
+import { configService } from '../../services/configService';
 
 interface AdminLoginProps {
   onLoginSuccess: (user: AdminUser) => void;
@@ -8,6 +9,7 @@ interface AdminLoginProps {
 }
 
 export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackToHome }) => {
+  const [config] = useState(() => configService.getConfig());
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -67,15 +69,24 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 px-4">
         {/* Logo & Brand Header */}
         <div className="text-center">
-          <div className="mx-auto w-16 h-16 rounded-full border-2 border-amber-400 overflow-hidden shadow-xl shadow-amber-500/20 mb-4 bg-slate-900 p-0.5">
-            <img 
-              src="/images/logo-hong-manh.png" 
-              alt="Logo Nhà Xe Hồng Mạnh" 
-              className="w-full h-full object-cover rounded-full"
-            />
-          </div>
+          {config.showLogo !== false && config.logoUrl ? (
+            <div className="mx-auto w-16 h-16 rounded-full border-2 border-amber-400 overflow-hidden shadow-xl shadow-amber-500/20 mb-4 bg-slate-900 p-0.5">
+              <img 
+                src={config.logoUrl} 
+                alt={`Logo Nhà Xe ${config.brandName}`} 
+                className="w-full h-full object-cover rounded-full"
+                onError={(e) => {
+                  e.currentTarget.src = '/images/logo-hong-manh.png';
+                }}
+              />
+            </div>
+          ) : (
+            <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center text-slate-950 shadow-xl shadow-amber-500/20 mb-4">
+              <Bus className="w-8 h-8 stroke-[2.5]" />
+            </div>
+          )}
           <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Quản Trị Nhà Xe Hồng Mạnh
+            Quản Trị Nhà Xe {config.brandName}
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-slate-400">
             Hệ thống quản lý thư viện hình ảnh và nội dung truyền thông

@@ -90,6 +90,51 @@ export const AdminSettingsTab: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
+  const handleLogoFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg('File ảnh logo quá lớn (tối đa 5MB). Vui lòng chọn ảnh dung lượng nhỏ hơn.');
+      setTimeout(() => setErrorMsg(''), 4000);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setConfig((prev) => ({
+          ...prev,
+          logoUrl: reader.result as string,
+          showLogo: true,
+        }));
+        setSuccessMsg('Đã tải ảnh logo lên thành công! Nhớ bấm "Lưu Tất Cả Cài Đặt" để áp dụng toàn website.');
+        setTimeout(() => setSuccessMsg(''), 4000);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleDeleteLogo = () => {
+    if (window.confirm('Bạn có chắc chắn muốn XÓA logo không? Website sẽ chuyển sang dùng biểu tượng mặc định sang trọng.')) {
+      setConfig((prev) => ({
+        ...prev,
+        logoUrl: '',
+        showLogo: false,
+      }));
+      setSuccessMsg('Đã xóa logo. Nhớ bấm "Lưu Tất Cả Cài Đặt" để áp dụng toàn website!');
+      setTimeout(() => setSuccessMsg(''), 4000);
+    }
+  };
+
+  const handleResetDefaultLogo = () => {
+    setConfig((prev) => ({
+      ...prev,
+      logoUrl: '/images/logo-hong-manh.png',
+      showLogo: true,
+    }));
+    setSuccessMsg('Đã khôi phục logo chính thức Hồng Mạnh gốc!');
+    setTimeout(() => setSuccessMsg(''), 4000);
+  };
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
@@ -204,6 +249,116 @@ export const AdminSettingsTab: React.FC = () => {
                 onChange={(e) => handleChange('vehicleModel', e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white focus:border-amber-400"
               />
+            </div>
+          </div>
+
+          {/* Quản Lý Logo Thương Hiệu (Thêm / Sửa / Tải Lên / Xóa Logo) */}
+          <div className="pt-4 border-t border-white/[0.08] space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <ImageIcon className="w-4 h-4" />
+                  <span>Logo Thương Hiệu Nhà Xe (Thêm / Sửa / Xóa)</span>
+                </span>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Hiển thị đồng bộ tại Thanh Menu (Navbar), Chân trang (Footer) và Trang Quản Trị Admin.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleResetDefaultLogo}
+                  className="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Khôi phục logo tròn Hồng Mạnh gốc"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Logo Hồng Mạnh gốc</span>
+                </button>
+
+                {config.showLogo && config.logoUrl && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteLogo}
+                    className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    title="Xóa logo và dùng biểu tượng xe khách mặc định"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Xóa Logo</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Khung hiển thị & Thao tác Logo */}
+            <div className="p-4 rounded-2xl bg-[#090d16] border border-white/[0.08] flex flex-col sm:flex-row items-center gap-5">
+              {/* Preview Logo */}
+              <div className="shrink-0 flex flex-col items-center gap-2">
+                <div className="relative w-20 h-20 rounded-full border-2 border-amber-400/60 overflow-hidden shadow-xl shadow-amber-500/20 bg-slate-900 flex items-center justify-center p-0.5 group">
+                  {config.showLogo && config.logoUrl ? (
+                    <img
+                      src={config.logoUrl}
+                      alt="Logo Nhà Xe"
+                      className="w-full h-full object-cover rounded-full"
+                      onError={(e) => {
+                        e.currentTarget.src = '/images/logo-hong-manh.png';
+                      }}
+                    />
+                  ) : (
+                    <div className="w-full h-full rounded-full bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 flex items-center justify-center text-slate-950 font-black">
+                      <Bus className="w-10 h-10 stroke-[2.5]" />
+                    </div>
+                  )}
+                </div>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white/[0.06] text-slate-400 text-center">
+                  {config.showLogo && config.logoUrl ? 'Đang dùng Logo' : 'Biểu tượng xe'}
+                </span>
+              </div>
+
+              {/* Các thao tác đổi logo */}
+              <div className="flex-1 space-y-3 w-full text-xs">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  {/* Nút Upload Logo */}
+                  <label className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-all cursor-pointer shadow-md shadow-amber-500/20">
+                    <Upload className="w-4 h-4" />
+                    <span>Tải Logo Mới Từ Máy Tính / Điện Thoại</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleLogoFileUpload}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {/* Checkbox Bật / Tắt hiển thị logo */}
+                  <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                    <input
+                      type="checkbox"
+                      checked={config.showLogo !== false}
+                      onChange={(e) => handleChange('showLogo', e.target.checked)}
+                      className="rounded border-slate-700 text-amber-500 focus:ring-amber-400"
+                    />
+                    <span>Bật hiển thị Logo (nếu tắt sẽ dùng biểu tượng xe)</span>
+                  </label>
+                </div>
+
+                {/* Hoặc Dán Link URL Ảnh Logo */}
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                    Hoặc dán Link URL ảnh Logo:
+                  </label>
+                  <input
+                    type="text"
+                    value={config.logoUrl || ''}
+                    onChange={(e) => {
+                      handleChange('logoUrl', e.target.value);
+                      if (e.target.value) handleChange('showLogo', true);
+                    }}
+                    placeholder="https://... hoặc /images/logo-hong-manh.png"
+                    className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/[0.08] text-slate-200 text-xs focus:border-amber-400 font-mono"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>

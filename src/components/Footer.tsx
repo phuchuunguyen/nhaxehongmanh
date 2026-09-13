@@ -39,11 +39,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateToAdmin }) => {
           {/* Cột 1: Thông tin Nhà xe Hồng Mạnh */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
-              <img
-                src="/images/logo-hong-manh.png"
-                alt={`Logo Nhà Xe ${config.brandName}`}
-                className="w-12 h-12 rounded-full object-cover shadow-lg shadow-amber-500/20 border-2 border-amber-400/50 bg-[#090d16]"
-              />
+              {config.showLogo !== false && config.logoUrl ? (
+                <img
+                  src={config.logoUrl}
+                  alt={`Logo Nhà Xe ${config.brandName}`}
+                  className="w-12 h-12 rounded-full object-cover shadow-lg shadow-amber-500/20 border-2 border-amber-400/50 bg-[#090d16]"
+                  onError={(e) => {
+                    e.currentTarget.src = '/images/logo-hong-manh.png';
+                  }}
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-amber-500/20">
+                  <Bus className="w-6 h-6 stroke-[2.5]" />
+                </div>
+              )}
               <div>
                 <span className="text-lg font-black text-white tracking-tight block leading-none">
                   NHÀ XE {config.brandName}

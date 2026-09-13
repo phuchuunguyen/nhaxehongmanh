@@ -10,6 +10,8 @@ export const DEFAULT_COMPANY_CONFIG: CompanyConfig = {
   subTitle: 'Limousine Gia Lai ⇄ Bình Định',
   licensePlate: '81H-037.61',
   vehicleModel: 'JAC Sunray VIP 2025',
+  logoUrl: '/images/logo-hong-manh.png',
+  showLogo: true,
   hotline1: '098.152.4444',
   hotline2: '0974.155.455',
   zaloPhone: '0981524444',
@@ -50,7 +52,13 @@ class ConfigService {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        return { ...DEFAULT_COMPANY_CONFIG, ...JSON.parse(stored) };
+        const parsed = JSON.parse(stored);
+        return {
+          ...DEFAULT_COMPANY_CONFIG,
+          ...parsed,
+          logoUrl: parsed.logoUrl !== undefined ? parsed.logoUrl : DEFAULT_COMPANY_CONFIG.logoUrl,
+          showLogo: parsed.showLogo !== undefined ? parsed.showLogo : DEFAULT_COMPANY_CONFIG.showLogo,
+        };
       }
     } catch (e) {
       console.error('Lỗi khi đọc config từ localStorage:', e);

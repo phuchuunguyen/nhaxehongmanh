@@ -66,8 +66,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return () => unsub();
   }, []);
 
+  const [config, setConfig] = useState(() => configService.getConfig());
+
   useEffect(() => {
-    const unsub = configService.subscribe(() => {
+    const unsub = configService.subscribe((updated) => {
+      setConfig(updated);
       const report = seoAuditService.runAudit();
       setSeoErrorsCount(report.errorCount);
       setSeoWarningsCount(report.warningCount);
@@ -358,16 +361,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           
           {/* Logo & Info */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full border border-amber-400/60 overflow-hidden shadow-md shrink-0 bg-slate-900 p-0.5">
-              <img 
-                src="/images/logo-hong-manh.png" 
-                alt="Logo Hồng Mạnh" 
-                className="w-full h-full object-cover rounded-full" 
-              />
-            </div>
+            {config.showLogo !== false && config.logoUrl ? (
+              <div className="w-10 h-10 rounded-full border border-amber-400/60 overflow-hidden shadow-md shrink-0 bg-slate-900 p-0.5">
+                <img 
+                  src={config.logoUrl} 
+                  alt={`Logo ${config.brandName}`} 
+                  className="w-full h-full object-cover rounded-full" 
+                  onError={(e) => {
+                    e.currentTarget.src = '/images/logo-hong-manh.png';
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 flex items-center justify-center text-slate-950 font-black shadow-md shrink-0">
+                <Bus className="w-5 h-5 stroke-[2.5]" />
+              </div>
+            )}
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-base font-black text-white tracking-tight">HỒNG MẠNH ADMIN</span>
+                <span className="text-base font-black text-white tracking-tight uppercase">{config.brandName} ADMIN</span>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                   Hệ Thống Trực Tuyến
                 </span>
@@ -551,7 +563,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {activeTab === 'bookings' && <AdminBookingsTab />}
 
         {/* TAB QUẢN TRỊ NỘI DUNG & GIAO DIỆN LANDING PAGE */}
-        {activeTab === 'landing-page' && <AdminLandingPageTab />}
+        {activeTab === 'landing-page' && (
+          <AdminLandingPageTab onNavigateToSettings={() => setActiveTab('settings')} />
+        )}
 
         {/* TAB NỘI DUNG TUYẾN XE */}
         {activeTab === 'routes' && <AdminRoutesTab />}

@@ -5,10 +5,14 @@ import {
   LandingCargoRate,
   LandingReviewItem,
   SectionVisibility,
+  HeroExperienceItem,
+  HeroVehicleStat,
 } from '../../types';
 import {
   landingContentService,
   DEFAULT_LANDING_CONTENT,
+  DEFAULT_HERO_EXPERIENCE,
+  DEFAULT_VEHICLE_STATS,
 } from '../../services/landingContentService';
 import {
   Eye,
@@ -36,11 +40,18 @@ import {
   Coffee,
   ShieldCheck,
   Zap,
+  Upload,
+  Image as ImageIcon,
+  ExternalLink,
 } from 'lucide-react';
 
-export const AdminLandingPageTab: React.FC = () => {
+interface AdminLandingPageTabProps {
+  onNavigateToSettings?: () => void;
+}
+
+export const AdminLandingPageTab: React.FC<AdminLandingPageTabProps> = ({ onNavigateToSettings }) => {
   const [content, setContent] = useState<LandingContent>(landingContentService.getContent());
-  const [activeSubTab, setActiveSubTab] = useState<'visibility' | 'hero' | 'features' | 'cargo' | 'about' | 'testimonials'>('visibility');
+  const [activeSubTab, setActiveSubTab] = useState<'visibility' | 'hero' | 'experience' | 'features' | 'cargo' | 'about' | 'testimonials'>('visibility');
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Form states
@@ -50,6 +61,11 @@ export const AdminLandingPageTab: React.FC = () => {
   const [heroSubHeading, setHeroSubHeading] = useState('');
   const [heroTags, setHeroTags] = useState<string[]>([]);
   const [newTagInput, setNewTagInput] = useState('');
+
+  // Trải nghiệm xe thực tế (4 góc nhìn & thông số)
+  const [experienceTitle, setExperienceTitle] = useState('');
+  const [experienceShowcase, setExperienceShowcase] = useState<HeroExperienceItem[]>([]);
+  const [vehicleStats, setVehicleStats] = useState<HeroVehicleStat[]>([]);
 
   // About
   const [aboutBadge, setAboutBadge] = useState('');
@@ -87,6 +103,17 @@ export const AdminLandingPageTab: React.FC = () => {
       setHeroHeading(updated.hero.mainHeading);
       setHeroSubHeading(updated.hero.subHeading);
       setHeroTags(updated.hero.highlightTags || []);
+      setExperienceTitle(updated.hero.experienceTitle || 'Trải nghiệm thực tế xe 81H-037.61');
+      setExperienceShowcase(
+        updated.hero.experienceShowcase && updated.hero.experienceShowcase.length > 0
+          ? updated.hero.experienceShowcase
+          : DEFAULT_HERO_EXPERIENCE
+      );
+      setVehicleStats(
+        updated.hero.vehicleStats && updated.hero.vehicleStats.length > 0
+          ? updated.hero.vehicleStats
+          : DEFAULT_VEHICLE_STATS
+      );
       setAboutBadge(updated.about.badge);
       setAboutTitle(updated.about.title);
       setAboutDesc1(updated.about.description1);
@@ -130,6 +157,121 @@ export const AdminLandingPageTab: React.FC = () => {
 
   const handleRemoveHeroTag = (index: number) => {
     setHeroTags(heroTags.filter((_, i) => i !== index));
+  };
+
+  // Handlers cho khối Trải Nghiệm Xe (4 góc nhìn ảnh & thông số)
+  const handleUpdateShowcaseItem = (id: string, field: keyof HeroExperienceItem, value: string) => {
+    setExperienceShowcase((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, [field]: value } : item))
+    );
+  };
+
+  const handleFileUploadForShowcase = (id: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showNotification('File ảnh quá lớn (tối đa 5MB). Vui lòng chọn file ảnh dung lượng nhỏ hơn.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        handleUpdateShowcaseItem(id, 'url', reader.result);
+        showNotification('Đã tải ảnh lên thành công! Nhớ bấm nút "Lưu Thay Đổi" để cập nhật trang chủ.');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleResetShowcaseItem = (id: string) => {
+    const def = DEFAULT_HERO_EXPERIENCE.find((item) => item.id === id);
+    if (def) {
+      setExperienceShowcase((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                url: def.url,
+                tabLabel: def.tabLabel,
+                title: def.title,
+                tag: def.tag,
+              }
+            : item
+        )
+      );
+      showNotification(`Đã khôi phục ảnh và nội dung mẫu cho góc nhìn "${def.tabLabel}".`);
+    }
+  };
+
+  // Thêm 1 góc nhìn ảnh mới
+  const handleAddShowcaseItem = () => {
+    const newId = `exp-${Date.now()}`;
+    const newItem: HeroExperienceItem = {
+      id: newId,
+      tabLabel: `Góc nhìn ${experienceShowcase.length + 1}`,
+      title: 'Xe VIP Hồng Mạnh 81H-037.61',
+      tag: 'Hình ảnh thực tế',
+      url: '/images/xe-hong-manh-dau-81H03761.svg',
+    };
+    setExperienceShowcase([...experienceShowcase, newItem]);
+    showNotification('Đã thêm 1 góc nhìn ảnh mới! Bạn hãy tải ảnh và chỉnh sửa tên tab nhé.');
+  };
+
+  // Xóa 1 góc nhìn ảnh
+  const handleDeleteShowcaseItem = (id: string, label: string) => {
+    if (experienceShowcase.length <= 1) {
+      showNotification('Bạn cần giữ lại ít nhất 1 góc nhìn ảnh để hiển thị trên website!', 'error');
+      return;
+    }
+    if (window.confirm(`Bạn có chắc chắn muốn XÓA góc nhìn "${label}" này không?`)) {
+      setExperienceShowcase((prev) => prev.filter((item) => item.id !== id));
+      showNotification(`Đã xóa góc nhìn "${label}". Nhớ bấm "Lưu Toàn Bộ Trải Nghiệm Xe" để áp dụng!`);
+    }
+  };
+
+  // Khôi phục cả 4 góc nhìn mặc định
+  const handleResetAllShowcase = () => {
+    if (window.confirm('Bạn có chắc muốn khôi phục lại 4 góc nhìn và thông số ban đầu của xe không?')) {
+      setExperienceShowcase(DEFAULT_HERO_EXPERIENCE);
+      setVehicleStats(DEFAULT_VEHICLE_STATS);
+      setExperienceTitle('Trải nghiệm thực tế xe 81H-037.61');
+      showNotification('Đã khôi phục toàn bộ về 4 góc nhìn xe và thông số ban đầu!');
+    }
+  };
+
+  // Thêm 1 thông số mới
+  const handleAddVehicleStat = () => {
+    setVehicleStats((prev) => [
+      ...prev,
+      { label: `Thông số ${prev.length + 1}`, value: 'Giá trị mới', highlight: false },
+    ]);
+    showNotification('Đã thêm 1 thông số mới!');
+  };
+
+  // Xóa 1 thông số
+  const handleDeleteVehicleStat = (index: number) => {
+    if (vehicleStats.length <= 1) {
+      showNotification('Cần giữ lại ít nhất 1 thông số!', 'error');
+      return;
+    }
+    setVehicleStats((prev) => prev.filter((_, idx) => idx !== index));
+    showNotification('Đã xóa thông số.');
+  };
+
+  const handleUpdateVehicleStat = (index: number, field: keyof HeroVehicleStat, value: string | boolean) => {
+    setVehicleStats((prev) =>
+      prev.map((stat, idx) => (idx === index ? { ...stat, [field]: value } : stat))
+    );
+  };
+
+  const handleSaveExperience = (e: React.FormEvent) => {
+    e.preventDefault();
+    landingContentService.updateHero({
+      experienceTitle: experienceTitle.trim(),
+      experienceShowcase,
+      vehicleStats,
+    });
+    showNotification('Đã lưu toàn bộ hình ảnh và thông số khối Trải Nghiệm Xe thành công!');
   };
 
   // Save About
@@ -360,11 +502,12 @@ export const AdminLandingPageTab: React.FC = () => {
       <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-white/[0.08]">
         {[
           { id: 'visibility', label: '1. Bật/Tắt Các Khối', icon: Eye },
-          { id: 'hero', label: '2. Banner Hero & Khẩu Hiệu', icon: Type },
-          { id: 'features', label: `3. Tiện Ích Xe (${content.features.length})`, icon: Armchair },
-          { id: 'cargo', label: `4. Cước Gửi Hàng (${content.cargoRates.length})`, icon: Package },
-          { id: 'about', label: '5. Giới Thiệu & Thống Kê', icon: Award },
-          { id: 'testimonials', label: `6. Đánh Giá Khách (${content.testimonials.length})`, icon: MessageSquare },
+          { id: 'hero', label: '2. Banner & Khẩu Hiệu', icon: Type },
+          { id: 'experience', label: '3. Trải Nghiệm Xe (4 Ảnh & Thông Số)', icon: Sparkles },
+          { id: 'features', label: `4. Tiện Ích Xe (${content.features.length})`, icon: Armchair },
+          { id: 'cargo', label: `5. Cước Gửi Hàng (${content.cargoRates.length})`, icon: Package },
+          { id: 'about', label: '6. Giới Thiệu & Thống Kê', icon: Award },
+          { id: 'testimonials', label: `7. Đánh Giá Khách (${content.testimonials.length})`, icon: MessageSquare },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSubTab === tab.id;
@@ -478,6 +621,28 @@ export const AdminLandingPageTab: React.FC = () => {
           </div>
 
           <div className="space-y-4 text-xs">
+            {/* Hộp Chuyển Nhanh Quản Lý Logo */}
+            <div className="p-3.5 rounded-xl bg-[#090d16] border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full border border-amber-400/50 overflow-hidden bg-slate-900 shrink-0 flex items-center justify-center p-0.5">
+                  <img src="/images/logo-hong-manh.png" alt="Logo" className="w-full h-full object-cover rounded-full" />
+                </div>
+                <div>
+                  <div className="font-bold text-white text-xs">Logo Thương Hiệu Nhà Xe (Thêm / Sửa / Tải Lên / Xóa)</div>
+                  <p className="text-[11px] text-slate-400">Tải ảnh logo riêng từ máy tính hoặc xóa logo để dùng biểu tượng xe mặc định.</p>
+                </div>
+              </div>
+              {onNavigateToSettings && (
+                <button
+                  type="button"
+                  onClick={onNavigateToSettings}
+                  className="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 transition-colors cursor-pointer"
+                >
+                  Đến Cài Đặt Logo ➔
+                </button>
+              )}
+            </div>
+
             <div>
               <label className="block font-bold text-slate-300 mb-1">
                 Badge Tiêu Đề Nhỏ (Huy hiệu trên cùng)
@@ -566,11 +731,358 @@ export const AdminLandingPageTab: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            {/* Banner chuyển nhanh qua Tab 3 Trải Nghiệm Xe */}
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-4">
+              <div className="flex items-center gap-2.5 text-amber-300">
+                <Sparkles className="w-5 h-5 shrink-0 text-amber-400" />
+                <div>
+                  <div className="font-bold text-xs text-white">Bạn muốn thay 4 ảnh & thông số xe (Khối Trải Nghiệm Xe)?</div>
+                  <p className="text-[11px] text-slate-300">Đổi ảnh Ngoại thất, Trần LED 3D, Ghế VIP, Lộ trình QL19 và 3 thông số Dòng xe, Thời gian, Cự ly.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSubTab('experience')}
+                className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-colors shrink-0 cursor-pointer shadow-md shadow-amber-500/10 self-start sm:self-auto"
+              >
+                Qua Tab 3 Trải Nghiệm Xe ➔
+              </button>
+            </div>
           </div>
         </form>
       )}
 
-      {/* TAB 3: TIỆN ÍCH XE VIP (FEATURES) */}
+      {/* TAB 3: TRẢI NGHIỆM THỰC TẾ XE (4 GÓC NHÌN ẢNH & THÔNG SỐ) */}
+      {activeSubTab === 'experience' && (
+        <form onSubmit={handleSaveExperience} className="p-6 rounded-2xl bg-[#111726] border border-white/[0.08] space-y-6">
+          <div className="border-b border-white/[0.06] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-amber-400" />
+                <span>Quản Trị 4 Góc Nhìn Ảnh Thực Tế Xe & Thông Số Tuyến</span>
+              </h4>
+              <p className="text-xs text-slate-400 mt-1">
+                Tùy chỉnh tiêu đề khối, tải ảnh thực tế xe chụp từ điện thoại/máy tính hoặc dán link ảnh cho từng tab (Ngoại thất, Trần LED 3D, Ghế VIP, Lộ trình)
+              </p>
+            </div>
+            <button
+              type="submit"
+              className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all shadow-lg shadow-amber-500/20 cursor-pointer self-start sm:self-auto"
+            >
+              <Save className="w-4 h-4" />
+              <span>Lưu Toàn Bộ Trải Nghiệm Xe</span>
+            </button>
+          </div>
+
+          {/* 1. Tiêu đề khối trải nghiệm xe */}
+          <div className="p-4 rounded-xl bg-[#090d16] border border-white/[0.08] space-y-2">
+            <label className="block text-xs font-bold text-slate-300">
+              Tiêu Đề Khối Trải Nghiệm (Hiển thị góc trên bên trái khung ảnh)
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={experienceTitle}
+                onChange={(e) => setExperienceTitle(e.target.value)}
+                placeholder="Ví dụ: Trải nghiệm thực tế xe 81H-037.61"
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/[0.1] text-white focus:border-amber-400 text-xs font-bold"
+              />
+              <button
+                type="button"
+                onClick={() => setExperienceTitle('Trải nghiệm thực tế xe 81H-037.61')}
+                className="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
+                title="Khôi phục tiêu đề mẫu"
+              >
+                Mặc định
+              </button>
+            </div>
+          </div>
+
+          {/* 2. Danh sách Góc Nhìn Hình Ảnh (Tabs) - Thêm / Sửa / Xóa */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/[0.06]">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <ImageIcon className="w-4 h-4" />
+                  <span>Danh Sách Góc Nhìn Ảnh Xe ({experienceShowcase.length} góc nhìn)</span>
+                </span>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Bạn có thể <strong>Thêm góc nhìn mới</strong>, <strong>Sửa tên tab/ảnh</strong> hoặc <strong>Xóa bớt</strong> theo ý muốn.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleResetAllShowcase}
+                  className="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Khôi phục lại bộ 4 ảnh mẫu ban đầu của xe"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Khôi phục 4 ảnh gốc</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleAddShowcaseItem}
+                  className="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all shadow-md shadow-amber-500/20 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Thêm Góc Nhìn Mới</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {experienceShowcase.map((item, index) => (
+                <div
+                  key={item.id}
+                  className="p-4 rounded-2xl bg-[#090d16] border border-white/[0.08] hover:border-amber-400/40 transition-all space-y-4 flex flex-col justify-between"
+                >
+                  {/* Header Card */}
+                  <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-400 text-xs font-black flex items-center justify-center border border-amber-400/30">
+                        {index + 1}
+                      </span>
+                      <span className="text-xs font-extrabold text-white">Góc nhìn: {item.tabLabel}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleResetShowcaseItem(item.id)}
+                        className="text-[11px] text-slate-400 hover:text-amber-400 flex items-center gap-1 transition-colors cursor-pointer"
+                        title="Khôi phục ảnh mẫu vẽ ban đầu"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span className="hidden sm:inline">Mẫu gốc</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteShowcaseItem(item.id, item.tabLabel)}
+                        className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/25 text-red-400 border border-red-500/20 hover:border-red-500/40 transition-all cursor-pointer"
+                        title={`Xóa góc nhìn "${item.tabLabel}" này`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Ảnh Xem Trước Trực Quan */}
+                  <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-black/60 border border-white/[0.1] group">
+                    <img
+                      src={item.url}
+                      alt={item.title}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.src = '/images/xe-hong-manh-duoi-81H03761.svg';
+                      }}
+                    />
+                    {/* Overlay mô phỏng thực tế trên trang chủ */}
+                    <div className="absolute bottom-2 left-2 right-2 p-2 rounded-lg bg-slate-950/85 backdrop-blur-sm border border-white/[0.1] flex items-center justify-between">
+                      <div className="truncate pr-2">
+                        <div className="text-[11px] font-bold text-white truncate">{item.title || 'Chưa có tiêu đề'}</div>
+                        <div className="text-[10px] text-amber-400 truncate">{item.tag || 'Chưa có ghi chú'}</div>
+                      </div>
+                      <span className="text-[9px] px-2 py-0.5 rounded bg-white/10 text-slate-300 shrink-0">
+                        Tab: {item.tabLabel}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Các ô nhập liệu nội dung */}
+                  <div className="space-y-2.5 text-xs">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                          Tên Nút Bấm Tab (Menu)
+                        </label>
+                        <input
+                          type="text"
+                          value={item.tabLabel}
+                          onChange={(e) => handleUpdateShowcaseItem(item.id, 'tabLabel', e.target.value)}
+                          placeholder="Ví dụ: Ngoại thất / Ghế VIP..."
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-white focus:border-amber-400 font-bold text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                          Ghi Chú Phụ (Dòng chữ vàng)
+                        </label>
+                        <input
+                          type="text"
+                          value={item.tag}
+                          onChange={(e) => handleUpdateShowcaseItem(item.id, 'tag', e.target.value)}
+                          placeholder="Ví dụ: Ngoại thất đời mới 2025..."
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-white focus:border-amber-400 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                        Tiêu Đề Ảnh (Hiển thị to góc dưới ảnh)
+                      </label>
+                      <input
+                        type="text"
+                        value={item.title}
+                        onChange={(e) => handleUpdateShowcaseItem(item.id, 'title', e.target.value)}
+                        placeholder="Ví dụ: JAC Sunray VIP 2025 81H-037.61"
+                        className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-white focus:border-amber-400 font-bold text-xs"
+                      />
+                    </div>
+
+                    {/* Bộ Chọn / Tải Hình Ảnh */}
+                    <div className="pt-2 border-t border-white/[0.06] space-y-2">
+                      <label className="block text-[11px] font-bold text-amber-300">
+                        Thay Đổi Hình Ảnh:
+                      </label>
+
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        {/* Nút Upload File Từ Máy */}
+                        <label className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 border border-amber-400/30 font-bold text-xs transition-all cursor-pointer">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Tải Ảnh Từ Máy Tính / Điện Thoại</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => handleFileUploadForShowcase(item.id, e)}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      {/* Hoặc Dán Link URL Ảnh Trực Tiếp */}
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] text-slate-400 shrink-0">Hoặc dán Link:</span>
+                        <input
+                          type="text"
+                          value={item.url}
+                          onChange={(e) => handleUpdateShowcaseItem(item.id, 'url', e.target.value)}
+                          placeholder="Dán link ảnh https://... hoặc /images/..."
+                          className="flex-1 px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/[0.08] text-slate-300 text-[11px] focus:border-amber-400 font-mono truncate"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Nút Thêm Thẻ Mới Nhanh */}
+            <button
+              type="button"
+              onClick={handleAddShowcaseItem}
+              className="w-full p-4 rounded-2xl border-2 border-dashed border-white/[0.1] hover:border-amber-400/50 bg-white/[0.01] hover:bg-amber-400/[0.02] text-slate-400 hover:text-amber-400 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Bấm để Thêm 1 Góc Nhìn Ảnh Xe Mới (Ví dụ: Cốp Xe, Ghế Lái, Đuôi Xe...)</span>
+            </button>
+          </div>
+
+          {/* 3. Chỉnh sửa Thông Số Xe Dưới Ảnh - Thêm / Sửa / Xóa */}
+          <div className="p-4 rounded-2xl bg-[#090d16] border border-white/[0.08] space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.06] pb-2">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                  Thông Số Nhanh Hiển Thị Dưới Khung Ảnh ({vehicleStats.length} thông số)
+                </span>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Các thông tin nổi bật như Dòng xe, Thời gian chạy trung bình và Cự ly lộ trình
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAddVehicleStat}
+                className="px-3 py-1 rounded-xl bg-white/[0.08] hover:bg-amber-400/20 text-slate-300 hover:text-amber-300 border border-white/[0.1] text-xs font-bold flex items-center gap-1 transition-all cursor-pointer self-start sm:self-auto"
+              >
+                <Plus className="w-3.5 h-3.5 text-amber-400" />
+                <span>Thêm Thông Số</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {vehicleStats.map((stat, idx) => (
+                <div key={idx} className="p-3.5 rounded-xl bg-black/40 border border-white/[0.06] space-y-2.5 relative group">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Ô Thông Số #{idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteVehicleStat(idx)}
+                      className="p-1 rounded-md text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      title="Xóa thông số này"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 mb-1">
+                      Tên Nhãn (Dòng xe, Thời gian...)
+                    </label>
+                    <input
+                      type="text"
+                      value={stat.label}
+                      onChange={(e) => handleUpdateVehicleStat(idx, 'label', e.target.value)}
+                      placeholder="Dòng xe / Thời gian..."
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#111726] border border-white/[0.1] text-white text-xs font-medium focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 mb-1">
+                      Giá Trị Hiển Thị
+                    </label>
+                    <input
+                      type="text"
+                      value={stat.value}
+                      onChange={(e) => handleUpdateVehicleStat(idx, 'value', e.target.value)}
+                      placeholder="Ví dụ: JAC Sunray VIP / ~3h30 - 3h45"
+                      className={`w-full px-2.5 py-1.5 rounded-lg bg-[#111726] border border-white/[0.1] text-xs font-bold focus:border-amber-400 ${
+                        stat.highlight ? 'text-amber-400' : 'text-white'
+                      }`}
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={!!stat.highlight}
+                        onChange={(e) => handleUpdateVehicleStat(idx, 'highlight', e.target.checked)}
+                        className="rounded border-slate-700 text-amber-500 focus:ring-amber-400"
+                      />
+                      <span>Tô màu vàng nổi bật</span>
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Nút Submit Lưu Toàn Bộ */}
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.06]">
+            <p className="text-xs text-slate-400">
+              💡 Sau khi bấm <strong className="text-amber-400">Lưu Toàn Bộ Trải Nghiệm Xe</strong>, hình ảnh và thông số mới sẽ lập tức xuất hiện trên trang chủ!
+            </p>
+            <button
+              type="submit"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/20 cursor-pointer"
+            >
+              <Save className="w-4 h-4" />
+              <span>LƯU TOÀN BỘ TRẢI NGHIỆM XE</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* TAB 4: TIỆN ÍCH XE VIP (FEATURES) */}
       {activeSubTab === 'features' && (
         <div className="p-6 rounded-2xl bg-[#111726] border border-white/[0.08] space-y-4">
           <div className="border-b border-white/[0.06] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

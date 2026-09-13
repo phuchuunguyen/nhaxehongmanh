@@ -41,6 +41,9 @@ export interface CompanyConfig {
   subTitle: string;
   licensePlate: string;
   vehicleModel: string;
+  // Quản lý Logo thương hiệu (Thêm, Sửa, Xóa)
+  logoUrl?: string;
+  showLogo?: boolean;
   hotline1: string;
   hotline2: string;
   zaloPhone: string;
@@ -121,11 +124,28 @@ export interface SectionVisibility {
   floatingActions: boolean;
 }
 
+export interface HeroExperienceItem {
+  id: string;
+  tabLabel: string;
+  title: string;
+  tag: string;
+  url: string;
+}
+
+export interface HeroVehicleStat {
+  label: string;
+  value: string;
+  highlight?: boolean;
+}
+
 export interface LandingHeroContent {
   badgeText: string;
   mainHeading: string;
   subHeading: string;
   highlightTags: string[];
+  experienceTitle?: string;
+  experienceShowcase?: HeroExperienceItem[];
+  vehicleStats?: HeroVehicleStat[];
 }
 
 export interface LandingFeatureItem {
