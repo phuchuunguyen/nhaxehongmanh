@@ -55,7 +55,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<ImageCategory>('all');
-  const [activeTab, setActiveTab] = useState<'bookings' | 'landing-page' | 'routes' | 'stops' | 'seats' | 'settings' | 'seo' | 'gallery' | 'database'>('bookings');
+  const [activeTab, setActiveTab] = useState<'bookings' | 'landing-page' | 'routes' | 'stops' | 'seats' | 'settings' | 'seo' | 'gallery'>('bookings');
   const [pendingBookingsCount, setPendingBookingsCount] = useState(0);
   const [seoErrorsCount, setSeoErrorsCount] = useState(() => seoAuditService.runAudit().errorCount);
   const [seoWarningsCount, setSeoWarningsCount] = useState(() => seoAuditService.runAudit().warningCount);
@@ -544,21 +544,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <span>Thư Viện Ảnh ({images.length})</span>
             </button>
 
-            <button
-              id="admin-tab-database"
-              onClick={() => setActiveTab('database')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                activeTab === 'database'
-                  ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'
-                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
-              }`}
-            >
-              <Database className="w-4 h-4" />
-              <span>Database / Storage</span>
-              {isSupabaseConfigured && (
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              )}
-            </button>
+
           </div>
 
           {activeTab === 'gallery' && (
@@ -952,79 +938,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         )}
 
-        {/* TAB 2: Cấu hình Database & Storage (Supabase / Firebase) */}
-        {activeTab === 'database' && (
-          <div className="space-y-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                <div>
-                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Database className="w-5 h-5 text-amber-400" />
-                    <span>Cấu Hình BaaS (Supabase / Firebase)</span>
-                  </h3>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Hệ thống đang hỗ trợ cả 2 chế độ: Lưu trữ cục bộ siêu tốc (Local Persistence) và Đám mây Cloud (Supabase / Firebase).
-                  </p>
-                </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1.5">
-                    <span className={`w-2 h-2 rounded-full ${isSupabaseConfigured ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-                    <span>{isSupabaseConfigured ? 'Supabase: Đã kết nối' : 'Đang dùng Local Persistent Storage'}</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Trạng thái hiện tại */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-                  <span className="text-xs text-slate-500 block">Trạng thái Storage</span>
-                  <span className="text-sm font-bold text-white mt-1 block">
-                    {isSupabaseConfigured ? `Cloud Bucket: ${GALLERY_BUCKET}` : 'Trình duyệt LocalStorage & Base64'}
-                  </span>
-                  <span className="text-[11px] text-emerald-400 mt-1 block">Hoạt động trơn tru 100%</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-                  <span className="text-xs text-slate-500 block">Tổng số ảnh hiện hành</span>
-                  <span className="text-2xl font-black text-amber-400 mt-1 block">
-                    {images.length} <span className="text-xs font-normal text-slate-400">bức ảnh</span>
-                  </span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-                  <span className="text-xs text-slate-500 block">Quyền hạn truy cập</span>
-                  <span className="text-sm font-bold text-white mt-1 block">
-                    Vai trò: {user.role.toUpperCase()} ({user.name})
-                  </span>
-                  <span className="text-[11px] text-slate-400 mt-1 block">Toàn quyền thêm, sửa, xóa ảnh</span>
-                </div>
-              </div>
-
-              {/* Hướng dẫn kết nối Supabase Cloud */}
-              <div className="space-y-3 pt-2">
-                <h4 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <Info className="w-4 h-4 text-amber-400" />
-                  <span>Hướng Dẫn Chuyển Đổi Sang Supabase Cloud Khi Deploy Thực Tế</span>
-                </h4>
-                
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Để kết nối với tài khoản Supabase của quý công ty, bạn chỉ cần tạo file <code className="text-amber-300 font-mono bg-slate-950 px-1.5 py-0.5 rounded">.env</code> hoặc cấu hình Environment Variables với 2 biến sau:
-                </p>
-
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300 space-y-1">
-                  <div>VITE_SUPABASE_URL="https://your-project-ref.supabase.co"</div>
-                  <div>VITE_SUPABASE_ANON_KEY="your-supabase-anon-public-key"</div>
-                </div>
-
-                <p className="text-xs text-slate-300 leading-relaxed pt-2">
-                  Đoạn lệnh SQL tạo bảng <code className="text-amber-300 font-mono bg-slate-950 px-1.5 py-0.5 rounded">gallery_images</code> và chính sách RLS đã được viết sẵn trong file <code className="text-amber-300 font-mono bg-slate-950 px-1.5 py-0.5 rounded">src/lib/supabase.ts</code>.
-                </p>
-              </div>
-
-            </div>
-          </div>
-        )}
 
       </main>
 

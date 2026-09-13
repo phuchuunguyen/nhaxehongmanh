@@ -280,9 +280,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-5">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-500/10 border border-amber-400/30 text-amber-400 flex items-center justify-center font-black shadow-inner">
-                    <Bus className="w-4.5 h-4.5" />
-                  </div>
+                  {config.showLogo !== false && (config.logoUrl || '/images/logo-hong-manh.png') ? (
+                    <div className="w-10 h-10 rounded-2xl overflow-hidden bg-slate-900 border border-amber-400/40 p-0.5 shadow-md shrink-0 flex items-center justify-center">
+                      <img
+                        src={config.logoUrl || '/images/logo-hong-manh.png'}
+                        alt={config.brandName}
+                        className="w-full h-full object-contain rounded-xl"
+                        onError={(e) => {
+                          e.currentTarget.src = '/images/logo-hong-manh.png';
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-500/10 border border-amber-400/30 text-amber-400 flex items-center justify-center font-black shadow-inner shrink-0">
+                      <Bus className="w-4.5 h-4.5" />
+                    </div>
+                  )}
                   <div>
                     <h3 className="text-base font-extrabold text-white">Đặt Chỗ Trực Tuyến</h3>
                     <p className="text-[11px] text-slate-400">Giữ chỗ tức thì • Đón tận nơi</p>

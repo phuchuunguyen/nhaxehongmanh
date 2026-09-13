@@ -41,12 +41,6 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
     }, 400);
   };
 
-  // Điền nhanh thông tin tài khoản mẫu để thuận tiện dùng thử
-  const handleFillDemo = () => {
-    setUsername('admin');
-    setPassword('hongmanh@2025');
-    setErrorMsg('');
-  };
 
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
@@ -171,23 +165,6 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
               </button>
             </div>
 
-            {/* Khối gợi ý tài khoản Demo cho người đánh giá */}
-            <div className="pt-4 border-t border-slate-800">
-              <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-2">
-                <div className="text-left">
-                  <span className="text-[11px] font-semibold text-slate-400 block">Tài khoản quản trị thử nghiệm:</span>
-                  <code className="text-xs font-mono text-amber-300 font-bold">admin / hongmanh@2025</code>
-                </div>
-                <button
-                  type="button"
-                  id="btn-quick-fill-demo"
-                  onClick={handleFillDemo}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
-                >
-                  Điền nhanh
-                </button>
-              </div>
-            </div>
 
           </form>
         </div>

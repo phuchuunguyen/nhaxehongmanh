@@ -10,7 +10,6 @@ import {
   ChevronRight, 
   Calendar, 
   Tag, 
-  UploadCloud, 
   RefreshCw,
   Eye
 } from 'lucide-react';
@@ -224,27 +223,6 @@ export const Gallery: React.FC<GalleryProps> = ({ onNavigateToAdmin }) => {
           </div>
         )}
 
-        {/* Nút Quản Trị Viên */}
-        {onNavigateToAdmin && (
-          <div className="mt-12 p-6 rounded-3xl bg-[#111726]/60 border border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5 text-left">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/10 text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
-                <UploadCloud className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-white">Quản trị viên cần đăng tải thêm hình ảnh hoặc chỉnh sửa?</h4>
-                <p className="text-xs text-slate-400">Đăng nhập vào hệ thống để cập nhật ảnh xe, trần LED, trạm dừng chân mới.</p>
-              </div>
-            </div>
-            <button
-              id="gallery-btn-open-admin"
-              onClick={onNavigateToAdmin}
-              className="px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-amber-400 font-bold text-xs border border-white/[0.1] transition-all flex items-center gap-2 shrink-0 cursor-pointer"
-            >
-              <span>Mở Bảng Điều Khiển Admin</span>
-            </button>
-          </div>
-        )}
 
       </div>
 
