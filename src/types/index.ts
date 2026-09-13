@@ -53,6 +53,30 @@ export interface CompanyConfig {
   stationBinhDinhName: string;
   stationBinhDinhAddress: string;
   bannerNotice: string;
+  // Cấu hình thông báo Telegram tự động
+  enableTelegramNotify?: boolean;
+  telegramBotToken?: string;
+  telegramChatId?: string;
+}
+
+export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
+
+export interface BookingRecord {
+  id: string;
+  bookingCode: string;
+  customerName: string;
+  customerPhone: string;
+  pickupPoint?: string;
+  origin: string;
+  destination: string;
+  departureDate: string;
+  selectedSeats: string[];
+  unitPrice: number;
+  totalPrice: number;
+  status: BookingStatus;
+  createdAt: string;
+  telegramNotified?: boolean;
+  notes?: string;
 }
 
 export interface BookingSearchQuery {

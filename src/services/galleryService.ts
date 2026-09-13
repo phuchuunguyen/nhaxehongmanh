@@ -104,6 +104,83 @@ function notifyListeners(images: GalleryImage[]) {
   });
 }
 
+/**
+ * Nén ảnh tự động trước khi lưu Base64 vào LocalStorage
+ * Giảm độ phân giải xuống tối đa 1280px và nén JPEG/WebP để tránh lỗi "hạn ngạch đã vượt" (QuotaExceededError)
+ */
+async function compressImageToDataUrl(file: File, maxWidth = 1280, maxHeight = 960, quality = 0.82): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxWidth || height > maxHeight) {
+          const ratio = Math.min(maxWidth / width, maxHeight / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(e.target?.result as string);
+          return;
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const mimeType = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+        try {
+          const dataUrl = canvas.toDataURL(mimeType, quality);
+          resolve(dataUrl);
+        } catch {
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        }
+      };
+      img.onerror = () => resolve(e.target?.result as string);
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = (err) => reject(err);
+    reader.readAsDataURL(file);
+  });
+}
+
+function safeSaveToLocalStorage(list: GalleryImage[]) {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+    return;
+  } catch (err) {
+    console.warn('Lỗi vượt hạn ngạch LocalStorage, đang tự động tối ưu hóa dung lượng:', err);
+  }
+
+  // Nếu dung lượng vượt quá hạn ngạch trình duyệt:
+  try {
+    const trimmed = list.slice(0, 15);
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(trimmed));
+    return;
+  } catch (err2) {
+    console.warn('Vẫn vượt hạn ngạch sau khi cắt bớt, đang dọn dẹp cache:', err2);
+  }
+
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key !== LOCAL_STORAGE_KEY && key !== 'hongmanh_company_config') {
+        localStorage.removeItem(key);
+      }
+    }
+    const minimal = list.slice(0, 10);
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(minimal));
+  } catch (finalErr) {
+    console.error('Không thể ghi vào LocalStorage:', finalErr);
+  }
+}
+
 export const galleryService = {
   /**
    * Đăng ký lắng nghe khi có thay đổi danh sách ảnh
@@ -197,13 +274,8 @@ export const galleryService = {
         }
       }
 
-      // Fallback: Chuyển đổi file sang Base64 DataURL để lưu trữ trên trình duyệt
-      imageUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = (error) => reject(error);
-        reader.readAsDataURL(file);
-      });
+      // Fallback: Tự động nén ảnh và chuyển đổi sang Base64 DataURL tối ưu dung lượng nhỏ để lưu trữ trên trình duyệt
+      imageUrl = await compressImageToDataUrl(file);
     }
 
     // Tạo bản ghi ảnh mới
@@ -220,14 +292,7 @@ export const galleryService = {
     const currentList = await this.getAllImages();
     const updatedList = [newImage, ...currentList];
 
-    try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updatedList));
-    } catch (quotaError) {
-      console.warn('LocalStorage quota limit, keeping top 25 images:', quotaError);
-      const trimmed = updatedList.slice(0, 25);
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(trimmed));
-    }
-
+    safeSaveToLocalStorage(updatedList);
     notifyListeners(updatedList);
     return newImage;
   },
@@ -273,12 +338,7 @@ export const galleryService = {
       }
 
       if (newImageUrl === existing.url) {
-        newImageUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = (error) => reject(error);
-          reader.readAsDataURL(data.newFile!);
-        });
+        newImageUrl = await compressImageToDataUrl(data.newFile);
       }
     } else if (data.customUrl && data.customUrl.trim()) {
       newImageUrl = data.customUrl.trim();
@@ -309,12 +369,7 @@ export const galleryService = {
     const updatedList = [...currentList];
     updatedList[existingIndex] = updatedImage;
 
-    try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updatedList));
-    } catch (quotaError) {
-      console.warn('LocalStorage quota limit khi cập nhật:', quotaError);
-    }
-
+    safeSaveToLocalStorage(updatedList);
     notifyListeners(updatedList);
     return updatedImage;
   },
@@ -333,7 +388,7 @@ export const galleryService = {
 
     const currentList = await this.getAllImages();
     const updatedList = currentList.filter((img) => img.id !== id);
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updatedList));
+    safeSaveToLocalStorage(updatedList);
     notifyListeners(updatedList);
     return true;
   },
@@ -342,7 +397,7 @@ export const galleryService = {
    * Khôi phục lại dữ liệu mẫu gốc
    */
   async resetToDefaults(): Promise<GalleryImage[]> {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(INITIAL_GALLERY_IMAGES));
+    safeSaveToLocalStorage(INITIAL_GALLERY_IMAGES);
     notifyListeners(INITIAL_GALLERY_IMAGES);
     return INITIAL_GALLERY_IMAGES;
   }

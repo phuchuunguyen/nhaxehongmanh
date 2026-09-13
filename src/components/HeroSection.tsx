@@ -202,6 +202,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 src={previewImages[previewTab].url}
                 alt={previewImages[previewTab].title}
                 referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  if (!target.src.includes('xe-hong-manh-duoi-81H03761.svg')) {
+                    target.src = '/images/xe-hong-manh-duoi-81H03761.svg';
+                  }
+                }}
                 className="w-full h-full object-cover transition-all duration-500 group-hover:scale-102"
               />
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CompanyConfig } from '../../types';
 import { configService, DEFAULT_COMPANY_CONFIG } from '../../services/configService';
+import { notificationService } from '../../services/notificationService';
 import { 
   Settings, 
   Phone, 
@@ -13,7 +14,11 @@ import {
   AlertCircle, 
   RotateCcw,
   Save,
-  Bell
+  Bell,
+  Send,
+  MessageSquare,
+  ExternalLink,
+  RefreshCw
 } from 'lucide-react';
 
 export const AdminSettingsTab: React.FC = () => {
@@ -21,6 +26,8 @@ export const AdminSettingsTab: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [isTestingTelegram, setIsTestingTelegram] = useState(false);
+  const [testTeleStatus, setTestTeleStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
     const unsub = configService.subscribe((updated) => {
@@ -28,6 +35,27 @@ export const AdminSettingsTab: React.FC = () => {
     });
     return () => unsub();
   }, []);
+
+  const handleTestTelegram = async () => {
+    setIsTestingTelegram(true);
+    setTestTeleStatus(null);
+    try {
+      const res = await notificationService.sendTestTelegram(
+        config.telegramBotToken || '',
+        config.telegramChatId || '',
+        config
+      );
+      if (res.success) {
+        setTestTeleStatus({ type: 'success', message: res.message || 'Gửi thử thành công!' });
+      } else {
+        setTestTeleStatus({ type: 'error', message: res.error || 'Gửi thử thất bại.' });
+      }
+    } catch (err: any) {
+      setTestTeleStatus({ type: 'error', message: err?.message || 'Lỗi mạng khi kết nối Telegram.' });
+    } finally {
+      setIsTestingTelegram(false);
+    }
+  };
 
   const handleChange = (field: keyof CompanyConfig, value: any) => {
     setConfig((prev) => ({
@@ -306,6 +334,129 @@ export const AdminSettingsTab: React.FC = () => {
               placeholder="Nhập thông báo hiển thị trên thanh banner đầu trang..."
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white focus:border-amber-400"
             />
+          </div>
+        </div>
+
+        {/* Nhóm 6: Cấu Hình Báo Tin Nhắn Đặt Vé Về Telegram & Zalo (Tự Động & Miễn Phí) */}
+        <div className="p-6 rounded-3xl bg-gradient-to-br from-[#111726] to-[#0c1322] border border-sky-500/20 space-y-5 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
+            <h4 className="text-sm font-black text-white flex items-center gap-2">
+              <Send className="w-4 h-4 text-sky-400" />
+              <span>6. Cấu Hình Báo Đặt Vé Về Telegram & Zalo Chủ Xe</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                Rung Chuông Tức Thì
+              </span>
+            </h4>
+
+            {/* Nút gửi tin nhắn test */}
+            <button
+              type="button"
+              onClick={handleTestTelegram}
+              disabled={isTestingTelegram || !config.telegramBotToken || !config.telegramChatId}
+              className="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shadow-md shadow-sky-600/20"
+            >
+              {isTestingTelegram ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Đang thử...</span>
+                </>
+              ) : (
+                <>
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Bắn Tin Nhắn Thử Telegram</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {testTeleStatus && (
+            <div
+              className={`p-3 rounded-xl text-xs flex items-center gap-2 border ${
+                testTeleStatus.type === 'success'
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                  : 'bg-red-500/10 border-red-500/30 text-red-400'
+              }`}
+            >
+              {testTeleStatus.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{testTeleStatus.message}</span>
+            </div>
+          )}
+
+          {/* Toggle Bật/Tắt */}
+          <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#090d16] border border-white/[0.08]">
+            <div>
+              <span className="text-xs font-bold text-white block">Tự động bắn thông báo vé về Telegram</span>
+              <span className="text-[11px] text-slate-400 block">
+                Mỗi khi có khách bấm Đặt Vé trên web, điện thoại chủ xe sẽ nhận ngay tin nhắn chi tiết
+              </span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={config.enableTelegramNotify ?? true}
+                onChange={(e) => handleChange('enableTelegramNotify', e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+            </label>
+          </div>
+
+          {/* Inputs Token & ChatID */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label className="block font-bold text-slate-300 mb-1">
+                Telegram Bot Token (từ @BotFather)
+              </label>
+              <input
+                type="text"
+                value={config.telegramBotToken || ''}
+                onChange={(e) => handleChange('telegramBotToken', e.target.value)}
+                placeholder="Ví dụ: 1234567890:ABCdefGhIJKlmNoPQRsTUVwxyZ..."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white focus:border-amber-400 font-mono text-xs"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-300 mb-1">
+                Telegram Chat ID (ID của bạn hoặc nhóm nhà xe)
+              </label>
+              <input
+                type="text"
+                value={config.telegramChatId || ''}
+                onChange={(e) => handleChange('telegramChatId', e.target.value)}
+                placeholder="Ví dụ: 987654321 hoặc -100123456789"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white focus:border-amber-400 font-mono text-xs"
+              />
+            </div>
+          </div>
+
+          {/* Hướng dẫn nhanh 3 bước */}
+          <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] text-xs text-slate-300 space-y-2">
+            <div className="font-bold text-amber-400 flex items-center gap-1.5">
+              <span>💡 Hướng dẫn 3 bước kết nối Telegram nhận vé (Chỉ mất 1 phút):</span>
+            </div>
+            <ol className="list-decimal list-inside space-y-1 text-[11px] text-slate-400">
+              <li>Mở Telegram, tìm kiếm <strong>@BotFather</strong> ➔ gõ <code>/newbot</code> để tạo Bot và sao chép <strong>Bot Token</strong> dán vào ô trên.</li>
+              <li>Tìm kiếm <strong>@userinfobot</strong> trên Telegram ➔ bấm <strong>/start</strong> để lấy <strong>Id</strong> của bạn và dán vào ô <strong>Chat ID</strong>.</li>
+              <li>Mở Bot của bạn vừa tạo trên Telegram ➔ bấm <strong>Start</strong> để cho phép Bot gửi tin nhắn, sau đó bấm nút <strong>"Bắn Tin Nhắn Thử Telegram"</strong> ở trên.</li>
+            </ol>
+          </div>
+
+          {/* Kênh Zalo */}
+          <div className="p-3.5 rounded-2xl bg-blue-950/20 border border-blue-500/20 text-xs flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-blue-400" />
+              <span className="text-slate-200">
+                Kênh Zalo tiếp nhận: Số <strong>{config.zaloPhone || config.hotline1}</strong> (Hành khách bấm 1 nút sẽ mở Zalo gửi toàn bộ thông tin vé).
+              </span>
+            </div>
+            <span className="text-[10px] font-bold text-emerald-400 px-2 py-0.5 rounded bg-emerald-500/10">
+              Sẵn sàng
+            </span>
           </div>
         </div>
 

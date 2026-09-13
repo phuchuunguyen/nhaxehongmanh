@@ -185,10 +185,32 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({ onSelectRoute 
                     ))}
                   </div>
                 </div>
+
+                {/* Tiện ích chuẩn SEO & Điểm đón trả tận nơi */}
+                <div className="mt-4 pt-3 border-t border-white/[0.06] space-y-2">
+                  <div className="text-[11px] text-slate-300 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>Đón trả tận nhà tại Ia Grai, Pleiku, Phù Cát, Bồng Sơn, Hoài Ân.</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/[0.04] text-slate-300 border border-white/[0.06]">
+                      Nước suối & Khăn lạnh
+                    </span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/[0.04] text-slate-300 border border-white/[0.06]">
+                      Wifi 5G & Cổng sạc
+                    </span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/[0.04] text-slate-300 border border-white/[0.06]">
+                      Ghế ngả VIP massage
+                    </span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/[0.04] text-slate-300 border border-white/[0.06]">
+                      Trần LED sao 3D
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* Footer card */}
-              <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between gap-4">
+              <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between gap-3">
                 <div>
                   <span className="text-[11px] text-slate-400 block">Giá vé niêm yết</span>
                   <span className="text-2xl font-black text-amber-400 tracking-tight">
@@ -197,14 +219,24 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({ onSelectRoute 
                   </span>
                 </div>
 
-                <button
-                  id={`btn-book-route-${route.id}`}
-                  onClick={() => onSelectRoute(route)}
-                  className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 transition-all flex items-center gap-2 shadow-lg shadow-amber-500/20 cursor-pointer transform group-hover:scale-102"
-                >
-                  <span>Đặt Tuyến Này</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`tel:${config.hotline1.replace(/[^0-9]/g, '')}`}
+                    className="p-2.5 rounded-xl text-slate-300 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] transition-colors"
+                    title={`Gọi hotline ${config.hotline1} đặt chuyến`}
+                  >
+                    <Phone className="w-4 h-4 text-amber-400" />
+                  </a>
+
+                  <button
+                    id={`btn-book-route-${route.id}`}
+                    onClick={() => onSelectRoute(route)}
+                    className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 transition-all flex items-center gap-1.5 shadow-lg shadow-amber-500/20 cursor-pointer transform group-hover:scale-102"
+                  >
+                    <span>Đặt Chuyến</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
             </div>

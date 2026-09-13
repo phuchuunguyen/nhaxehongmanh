@@ -30,6 +30,9 @@ import {
 import { AdminRoutesTab } from './AdminRoutesTab';
 import { AdminStopsTab } from './AdminStopsTab';
 import { AdminSettingsTab } from './AdminSettingsTab';
+import { AdminBookingsTab } from './AdminBookingsTab';
+import { bookingService } from '../../services/bookingService';
+import { Ticket } from 'lucide-react';
 
 interface AdminDashboardProps {
   user: AdminUser;
@@ -46,7 +49,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<ImageCategory>('all');
-  const [activeTab, setActiveTab] = useState<'routes' | 'stops' | 'settings' | 'gallery' | 'database'>('routes');
+  const [activeTab, setActiveTab] = useState<'bookings' | 'routes' | 'stops' | 'settings' | 'gallery' | 'database'>('bookings');
+  const [pendingBookingsCount, setPendingBookingsCount] = useState(0);
+
+  useEffect(() => {
+    const unsub = bookingService.subscribe((list) => {
+      setPendingBookingsCount(list.filter((b) => b.status === 'pending').length);
+    });
+    return () => unsub();
+  }, []);
 
   // Form upload state
   const [uploadTitle, setUploadTitle] = useState('');
@@ -380,6 +391,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between border-b border-slate-800 pb-4 gap-4">
           <div className="flex flex-wrap gap-2">
             <button
+              id="admin-tab-bookings"
+              onClick={() => setActiveTab('bookings')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                activeTab === 'bookings'
+                  ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'
+                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+              }`}
+            >
+              <Ticket className="w-4 h-4" />
+              <span>Đơn Đặt Vé</span>
+              {pendingBookingsCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-red-500 text-white animate-pulse">
+                  {pendingBookingsCount}
+                </span>
+              )}
+            </button>
+
+            <button
               id="admin-tab-routes"
               onClick={() => setActiveTab('routes')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
@@ -459,6 +488,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
           )}
         </div>
+
+        {/* TAB NỘI DUNG ĐƠN ĐẶT VÉ & TELEGRAM */}
+        {activeTab === 'bookings' && <AdminBookingsTab />}
 
         {/* TAB NỘI DUNG TUYẾN XE */}
         {activeTab === 'routes' && <AdminRoutesTab />}
@@ -737,6 +769,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <img
                             src={img.url}
                             alt={img.title}
+                            onError={(e) => {
+                              const target = e.currentTarget;
+                              if (!target.src.includes('xe-hong-manh-duoi-81H03761.svg')) {
+                                target.src = '/images/xe-hong-manh-duoi-81H03761.svg';
+                              }
+                            }}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                           <div className="absolute top-2 left-2 flex flex-col gap-1">
@@ -963,6 +1001,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <img
                       src={editFilePreview || editCustomUrl || imageToEdit.url}
                       alt={editTitle}
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        if (!target.src.includes('xe-hong-manh-duoi-81H03761.svg')) {
+                          target.src = '/images/xe-hong-manh-duoi-81H03761.svg';
+                        }
+                      }}
                       className="w-full h-full object-cover"
                     />
                     {editFilePreview && (

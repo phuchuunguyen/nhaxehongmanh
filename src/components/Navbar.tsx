@@ -33,9 +33,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems = [
     { label: 'Trang chủ', href: '#home' },
     { label: 'Lộ trình QL19', href: '#schedule' },
+    { label: 'Gửi hàng hỏa tốc', href: '#cargo' },
     { label: 'Dàn xe VIP', href: '#features' },
+    { label: 'Bản đồ bến bãi', href: '#maps' },
     { label: 'Thư viện ảnh', href: '#gallery' },
-    { label: 'Về nhà xe', href: '#about' },
     { label: 'Liên hệ', href: '#contact' },
   ];
 
@@ -216,6 +217,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             <div className="pt-3 border-t border-white/[0.08] space-y-2">
+              <button
+                id="btn-nav-booking-mobile-dropdown"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenBooking();
+                }}
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 cursor-pointer"
+              >
+                <Bus className="w-4 h-4" />
+                <span>Đặt Ghế VIP Nhanh (Giữ Chỗ)</span>
+              </button>
+
               <a
                 href={`tel:${config.hotline1.replace(/[^0-9]/g, '')}`}
                 className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-amber-500/15 text-amber-400 font-bold text-xs border border-amber-500/30"

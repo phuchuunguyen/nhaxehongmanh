@@ -22,6 +22,9 @@ export const DEFAULT_COMPANY_CONFIG: CompanyConfig = {
   stationBinhDinhName: 'Bến Hoài Ân & Phù Cát (Bình Định)',
   stationBinhDinhAddress: 'TT. Tăng Bạt Hổ, Huyện Hoài Ân & Sân bay Phù Cát, Tỉnh Bình Định',
   bannerNotice: 'Tuyến cố định hàng ngày: Ia Grai ⇄ Pleiku ⇄ Phù Cát ⇄ Bồng Sơn ⇄ Hoài Ân. Xuất bến 05h00 & 10h00.',
+  enableTelegramNotify: true,
+  telegramBotToken: '',
+  telegramChatId: '',
 };
 
 const STORAGE_KEY = 'hongmanh_company_config';

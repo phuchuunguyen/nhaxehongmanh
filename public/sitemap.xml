@@ -1,9 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://nhaxehongmanh.vercel.app/</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-09-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://nhaxehongmanh.vercel.app/images/xe-hong-manh-dau-81H03761.svg</image:loc>
+      <image:title>Đầu xe Limousine JAC Sunray VIP 81H-037.61 Nhà Xe Hồng Mạnh</image:title>
+      <image:caption>Xe khách Limousine VIP Gia Lai - Bình Định đón trả tận nơi</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://nhaxehongmanh.vercel.app/images/xe-hong-manh-duoi-81H03761.svg</image:loc>
+      <image:title>Đuôi xe Limousine VIP Hồng Mạnh 81H-037.61 - Hotline 098.152.4444</image:title>
+      <image:caption>Xe Limousine chính chủ tuyến Ia Grai - Pleiku - Phù Cát - Bồng Sơn - Hoài Ân</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://nhaxehongmanh.vercel.app/images/khoang-ghe-vip-sunray.svg</image:loc>
+      <image:title>Khoang ghế da Limousine VIP ngả lưng massage cao cấp</image:title>
+      <image:caption>Ghế bọc da êm ái, cổng sạc điện thoại, điều hòa riêng biệt</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://nhaxehongmanh.vercel.app/images/tran-xe-led-la-ban-3d.svg</image:loc>
+      <image:title>Trần xe Limousine LED ánh sao la bàn 3D sang trọng</image:title>
+      <image:caption>Hệ thống đèn LED trần bầu trời sao thư giãn</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://nhaxehongmanh.vercel.app/images/bien-tuyen-chinh-thuc.svg</image:loc>
+      <image:title>Biển hiệu tuyến cố định chính thức Nhà Xe Hồng Mạnh Gia Lai Bình Định</image:title>
+      <image:caption>Lịch trình xuất bến cố định hàng ngày 05h00 và 10h00</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://nhaxehongmanh.vercel.app/images/ban-do-quoc-lo-19.svg</image:loc>
+      <image:title>Bản đồ lộ trình di chuyển Quốc Lộ 19 qua đèo An Khê</image:title>
+      <image:caption>Tuyến đường kết nối Gia Lai và Bình Định êm ái, an toàn</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://nhaxehongmanh.vercel.app/#dat-ve</loc>
+    <lastmod>2026-09-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nhaxehongmanh.vercel.app/#schedule</loc>
+    <lastmod>2026-09-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nhaxehongmanh.vercel.app/#gallery</loc>
+    <lastmod>2026-09-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nhaxehongmanh.vercel.app/#stations</loc>
+    <lastmod>2026-09-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nhaxehongmanh.vercel.app/#about</loc>
+    <lastmod>2026-09-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

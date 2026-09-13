@@ -1,6 +1,6 @@
 {
-  "name": "Nhà Xe Hồng Mạnh - Đẳng Cấp Xe Khách & Limousine",
-  "description": "Website chính thức của Nhà xe Hồng Mạnh: Tuyến cố định Gia Lai ⇄ Bình Định, xe Limousine JAC Sunray 81H-037.61, đặt vé trực tuyến và thư viện ảnh thực tế.",
+  "name": "Nhà Xe Hồng Mạnh – Đặt Vé Xe Limousine Gia Lai ⇄ Bình Định | Hotline: 098.152.4444",
+  "description": "Nhà xe Hồng Mạnh chuyên tuyến xe Limousine VIP Gia Lai ⇄ Bình Định (Ia Grai, Pleiku, QL19, Sân bay Phù Cát, Bồng Sơn, Hoài Ân). Đón trả tận nơi, gửi hàng hỏa tốc trong ngày. Hotline đặt vé nhanh: 098.152.4444.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

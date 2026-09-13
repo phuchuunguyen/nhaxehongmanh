@@ -1,11 +1,32 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, Plugin} from 'vite';
+import {runGenerator} from './scripts/generate-sitemap';
+
+function sitemapPlugin(): Plugin {
+  return {
+    name: 'vite-plugin-hongmanh-sitemap',
+    buildStart() {
+      try {
+        runGenerator();
+      } catch (e) {
+        console.warn('Lỗi khi tự động tạo sitemap:', e);
+      }
+    },
+    closeBundle() {
+      try {
+        runGenerator();
+      } catch (e) {
+        console.warn('Lỗi khi cập nhật sitemap sau bundle:', e);
+      }
+    }
+  };
+}
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), sitemapPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

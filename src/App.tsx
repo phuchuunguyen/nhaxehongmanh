@@ -8,7 +8,9 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
 import { ScheduleSection } from './components/ScheduleSection';
+import { CargoSection } from './components/CargoSection';
 import { FeaturesSection } from './components/FeaturesSection';
+import { GoogleMapsSection } from './components/GoogleMapsSection';
 import { Gallery } from './components/Gallery';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { Footer } from './components/Footer';
@@ -159,10 +161,16 @@ export default function App() {
         {/* 2. Lịch trình xuất bến & Sơ đồ điểm dừng Quốc Lộ 19 */}
         <ScheduleSection onSelectRoute={handleSelectRoute} />
 
-        {/* 3. Tiện ích 5 sao & Hạng xe Limousine VIP 81H-037.61 */}
+        {/* 3. Dịch vụ gửi hàng & chuyển phát hỏa tốc QL19 */}
+        <CargoSection />
+
+        {/* 4. Tiện ích 5 sao & Hạng xe Limousine VIP 81H-037.61 */}
         <FeaturesSection />
 
-        {/* 4. Thư viện hình ảnh thực tế tự động đồng bộ từ Database */}
+        {/* 5. Google Maps & Vị trí bến bãi, chỉ đường */}
+        <GoogleMapsSection />
+
+        {/* 6. Thư viện hình ảnh thực tế tự động đồng bộ từ Database */}
         <Gallery onNavigateToAdmin={handleNavigateToAdmin} />
 
         {/* 5. Giới thiệu: Uy tín, kinh nghiệm 10+ năm và cam kết */}

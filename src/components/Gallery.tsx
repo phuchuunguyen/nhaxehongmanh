@@ -165,6 +165,12 @@ export const Gallery: React.FC<GalleryProps> = ({ onNavigateToAdmin }) => {
                     alt={image.title}
                     loading="lazy"
                     referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      if (!target.src.includes('xe-hong-manh-duoi-81H03761.svg')) {
+                        target.src = '/images/xe-hong-manh-duoi-81H03761.svg';
+                      }
+                    }}
                     className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500"
                   />
                   
@@ -289,6 +295,12 @@ export const Gallery: React.FC<GalleryProps> = ({ onNavigateToAdmin }) => {
                 src={currentModalImage.url}
                 alt={currentModalImage.title}
                 referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  if (!target.src.includes('xe-hong-manh-duoi-81H03761.svg')) {
+                    target.src = '/images/xe-hong-manh-duoi-81H03761.svg';
+                  }
+                }}
                 className="max-w-full max-h-[70vh] object-contain mx-auto"
               />
             </div>
