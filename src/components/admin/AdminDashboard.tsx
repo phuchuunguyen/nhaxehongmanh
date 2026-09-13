@@ -358,8 +358,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           
           {/* Logo & Info */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 flex items-center justify-center text-slate-950 font-black shadow-md">
-              <Bus className="w-5 h-5 stroke-[2.5]" />
+            <div className="w-10 h-10 rounded-full border border-amber-400/60 overflow-hidden shadow-md shrink-0 bg-slate-900 p-0.5">
+              <img 
+                src="/images/logo-hong-manh.png" 
+                alt="Logo Hồng Mạnh" 
+                className="w-full h-full object-cover rounded-full" 
+              />
             </div>
             <div>
               <div className="flex items-center gap-2">

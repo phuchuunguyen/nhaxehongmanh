@@ -57,6 +57,13 @@ export interface CompanyConfig {
   enableTelegramNotify?: boolean;
   telegramBotToken?: string;
   telegramChatId?: string;
+  // Cấu hình thanh toán chuyển khoản VietQR / QR Riêng
+  qrType?: 'vietqr' | 'custom';
+  customQrUrl?: string;
+  bankId?: string;
+  bankAccountNumber?: string;
+  bankAccountName?: string;
+  bankName?: string;
 }
 
 export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';

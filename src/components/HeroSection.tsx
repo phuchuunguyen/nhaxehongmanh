@@ -359,6 +359,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     </label>
                     <input
                       type="date"
+                      min={new Date().toISOString().split('T')[0]}
                       value={departureDate}
                       onChange={(e) => setDepartureDate(e.target.value)}
                       className="w-full px-3 py-2.5 rounded-xl bg-[#070a14] border border-white/[0.12] text-white text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 cursor-pointer shadow-inner"

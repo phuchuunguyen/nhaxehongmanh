@@ -125,11 +125,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center gap-3 group focus:outline-none shrink-0"
               id="brand-logo"
             >
-              {/* Huy hiệu Logo ánh kim */}
+              {/* Huy hiệu Logo thương hiệu Hồng Mạnh */}
               <div className="relative">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-amber-500/25 group-hover:scale-105 transition-all duration-300 border border-amber-200/50">
-                  <Bus className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.3]" />
-                </div>
+                <img
+                  src="/images/logo-hong-manh.png"
+                  alt={`Logo Nhà Xe ${config.brandName}`}
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover shadow-lg shadow-amber-500/25 group-hover:scale-105 transition-all duration-300 border border-amber-400/50 bg-[#090d16]"
+                />
                 <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#080d1a] shadow-sm animate-pulse" />
               </div>
 

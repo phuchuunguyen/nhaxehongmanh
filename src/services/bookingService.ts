@@ -4,6 +4,12 @@
  */
 
 import { BookingRecord, BookingStatus } from '../types';
+import { 
+  saveBookingToSupabase, 
+  fetchBookingsFromSupabase, 
+  updateBookingStatusInSupabase, 
+  isSupabaseConfigured 
+} from '../lib/supabase';
 
 const STORAGE_KEY = 'hongmanh_bookings_records';
 
@@ -101,6 +107,43 @@ class BookingService {
     return [...this.bookings];
   }
 
+  /**
+   * Lấy danh sách các ghế đã được đặt trong ngày theo tuyến xe
+   */
+  public getBookedSeats(departureDate: string, origin?: string, destination?: string): string[] {
+    if (!departureDate) return [];
+
+    const targetDate = departureDate.split('T')[0];
+    const normOrigin = (origin || '').toLowerCase();
+    const isGLtoBD = normOrigin.includes('gia lai') || normOrigin.includes('ia grai') || normOrigin.includes('pleiku');
+    const isBDtoGL = normOrigin.includes('bình định') || normOrigin.includes('hoài ân') || normOrigin.includes('phù cát') || normOrigin.includes('bồng sơn');
+
+    const activeBookings = this.bookings.filter((b) => {
+      if (b.status === 'cancelled') return false;
+      const bDate = (b.departureDate || '').split('T')[0];
+      if (bDate !== targetDate) return false;
+
+      // Phân tách chiều xe để không nhầm giữa chuyến sáng 05h và trưa 10h
+      if (isGLtoBD || isBDtoGL) {
+        const bOrigin = (b.origin || '').toLowerCase();
+        const bIsGLtoBD = bOrigin.includes('gia lai') || bOrigin.includes('ia grai') || bOrigin.includes('pleiku');
+        const bIsBDtoGL = bOrigin.includes('bình định') || bOrigin.includes('hoài ân') || bOrigin.includes('phù cát') || bOrigin.includes('bồng sơn');
+
+        if (isGLtoBD && !bIsGLtoBD) return false;
+        if (isBDtoGL && !bIsBDtoGL) return false;
+      }
+
+      return true;
+    });
+
+    const bookedSet = new Set<string>();
+    activeBookings.forEach((b) => {
+      (b.selectedSeats || []).forEach((seat) => bookedSet.add(seat));
+    });
+
+    return Array.from(bookedSet);
+  }
+
   public addBooking(record: Omit<BookingRecord, 'id' | 'createdAt'>): BookingRecord {
     const newRecord: BookingRecord = {
       ...record,
@@ -110,12 +153,50 @@ class BookingService {
 
     this.bookings = [newRecord, ...this.bookings];
     this.save();
+
+    // Bất đồng bộ lưu lên Cloud Supabase nếu có cấu hình
+    if (isSupabaseConfigured) {
+      saveBookingToSupabase(newRecord).catch((err) => {
+        console.warn('Lỗi lưu vé lên Supabase:', err);
+      });
+    }
+
     return newRecord;
   }
 
   public updateStatus(id: string, status: BookingStatus): void {
     this.bookings = this.bookings.map((b) => (b.id === id ? { ...b, status } : b));
     this.save();
+
+    if (isSupabaseConfigured) {
+      updateBookingStatusInSupabase(id, status).catch((err) => {
+        console.warn('Lỗi cập nhật trạng thái lên Supabase:', err);
+      });
+    }
+  }
+
+  /**
+   * Đồng bộ dữ liệu mới nhất từ Supabase Cloud Database về LocalStorage
+   */
+  public async syncFromCloud(): Promise<number> {
+    if (!isSupabaseConfigured) return 0;
+    try {
+      const cloudBookings = await fetchBookingsFromSupabase();
+      if (cloudBookings && cloudBookings.length > 0) {
+        const map = new Map<string, BookingRecord>();
+        this.bookings.forEach((b) => map.set(b.id, b));
+        cloudBookings.forEach((b) => map.set(b.id, b));
+
+        this.bookings = Array.from(map.values()).sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+        this.save();
+        return cloudBookings.length;
+      }
+    } catch (e) {
+      console.warn('Không thể đồng bộ bookings từ cloud:', e);
+    }
+    return 0;
   }
 
   public updateNotes(id: string, notes: string): void {

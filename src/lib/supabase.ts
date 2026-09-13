@@ -40,7 +40,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
-import { GalleryImage } from '../types';
+import { GalleryImage, BookingRecord, BookingStatus } from '../types';
 
 // Lấy thông tin cấu hình từ biến môi trường Vite
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
@@ -207,6 +207,104 @@ export async function updateImageInSupabase(
     return true;
   } catch (error) {
     console.error('Lỗi khi cập nhật ảnh trên Supabase:', error);
+    return false;
+  }
+}
+
+/**
+ * Lưu hồ sơ đặt vé vào bảng bookings trên Supabase
+ */
+export async function saveBookingToSupabase(booking: BookingRecord): Promise<boolean> {
+  if (!supabase) return false;
+
+  try {
+    const { error } = await supabase.from('bookings').insert([
+      {
+        id: booking.id,
+        booking_code: booking.bookingCode,
+        customer_name: booking.customerName,
+        customer_phone: booking.customerPhone,
+        pickup_point: booking.pickupPoint || null,
+        origin: booking.origin,
+        destination: booking.destination,
+        departure_date: booking.departureDate,
+        selected_seats: booking.selectedSeats,
+        unit_price: booking.unitPrice,
+        total_price: booking.totalPrice,
+        status: booking.status,
+        telegram_notified: Boolean(booking.telegramNotified),
+        notes: booking.notes || null,
+        created_at: booking.createdAt,
+      },
+    ]);
+
+    if (error) {
+      console.warn('Supabase bookings insert error (kiểm tra đã tạo bảng bookings chưa):', error.message);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.warn('Không thể đồng bộ vé lên Supabase:', e);
+    return false;
+  }
+}
+
+/**
+ * Tải danh sách đơn đặt vé mới nhất từ Supabase
+ */
+export async function fetchBookingsFromSupabase(): Promise<BookingRecord[]> {
+  if (!supabase) return [];
+
+  try {
+    const { data, error } = await supabase
+      .from('bookings')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.warn('Lỗi fetch bookings từ Supabase:', error.message);
+      return [];
+    }
+
+    return (data || []).map((row: any) => ({
+      id: row.id,
+      bookingCode: row.booking_code,
+      customerName: row.customer_name,
+      customerPhone: row.customer_phone,
+      pickupPoint: row.pickup_point || undefined,
+      origin: row.origin,
+      destination: row.destination,
+      departureDate: row.departure_date,
+      selectedSeats: row.selected_seats || [],
+      unitPrice: row.unit_price,
+      totalPrice: row.total_price,
+      status: row.status as BookingStatus,
+      createdAt: row.created_at,
+      telegramNotified: row.telegram_notified,
+      notes: row.notes || undefined,
+    }));
+  } catch (e) {
+    console.warn('Không thể kết nối Supabase bookings:', e);
+    return [];
+  }
+}
+
+/**
+ * Cập nhật trạng thái đơn vé trên Supabase
+ */
+export async function updateBookingStatusInSupabase(id: string, status: BookingStatus): Promise<boolean> {
+  if (!supabase) return false;
+
+  try {
+    const { error } = await supabase
+      .from('bookings')
+      .update({ status })
+      .eq('id', id);
+
+    if (error) throw error;
+    return true;
+  } catch (e) {
+    console.warn('Không thể update status lên Supabase:', e);
     return false;
   }
 }

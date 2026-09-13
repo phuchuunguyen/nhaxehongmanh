@@ -20,6 +20,8 @@ import {
   Check,
   Armchair,
   ExternalLink,
+  Cloud,
+  CloudDownload
 } from 'lucide-react';
 
 export const AdminBookingsTab: React.FC = () => {
@@ -29,6 +31,8 @@ export const AdminBookingsTab: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | BookingStatus>('all');
   const [testTeleLoading, setTestTeleLoading] = useState(false);
   const [testTeleMessage, setTestTeleMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [syncCloudLoading, setSyncCloudLoading] = useState(false);
+  const [syncCloudMsg, setSyncCloudMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubBooking = bookingService.subscribe((data) => setBookings(data));
@@ -84,6 +88,21 @@ export const AdminBookingsTab: React.FC = () => {
     }
   };
 
+  const handleSyncCloud = async () => {
+    setSyncCloudLoading(true);
+    setSyncCloudMsg(null);
+    try {
+      const count = await bookingService.syncFromCloud();
+      setSyncCloudMsg(`Đã đồng bộ xong! Nhận được ${count} đơn vé từ Cloud.`);
+      setTimeout(() => setSyncCloudMsg(null), 3500);
+    } catch (e: any) {
+      setSyncCloudMsg('Chưa cấu hình hoặc lỗi kết nối Supabase Cloud.');
+      setTimeout(() => setSyncCloudMsg(null), 3500);
+    } finally {
+      setSyncCloudLoading(false);
+    }
+  };
+
   const getStatusBadge = (status: BookingStatus) => {
     switch (status) {
       case 'pending':
@@ -115,6 +134,68 @@ export const AdminBookingsTab: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* Thanh Điều Khiển Tích Hợp Cloud & Telegram */}
+      <div className="p-4 rounded-2xl bg-[#111726] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="text-xs font-bold text-white">Quản Lý & Tiếp Nhận Đơn Vé Trực Tuyến</span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          {/* Nút Đồng Bộ Supabase */}
+          <button
+            type="button"
+            onClick={handleSyncCloud}
+            disabled={syncCloudLoading}
+            className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
+            title="Đồng bộ đơn đặt vé từ máy chủ đám mây Supabase"
+          >
+            {syncCloudLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CloudDownload className="w-3.5 h-3.5" />}
+            <span>{syncCloudLoading ? 'Đang tải...' : 'Đồng Bộ Cloud'}</span>
+          </button>
+
+          {/* Nút Test Telegram */}
+          <button
+            type="button"
+            onClick={handleSendTestTelegram}
+            disabled={testTeleLoading || !config.telegramBotToken}
+            className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
+            title="Gửi tin nhắn thử nghiệm tới Telegram của bạn"
+          >
+            {testTeleLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+            <span>Test Telegram</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Thông báo kết quả thao tác nếu có */}
+      {(syncCloudMsg || testTeleMessage) && (
+        <div className="space-y-2">
+          {syncCloudMsg && (
+            <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs flex items-center gap-2">
+              <Cloud className="w-4 h-4 shrink-0" />
+              <span>{syncCloudMsg}</span>
+            </div>
+          )}
+          {testTeleMessage && (
+            <div
+              className={`p-3 rounded-xl text-xs flex items-center gap-2 border ${
+                testTeleMessage.type === 'success'
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                  : 'bg-red-500/10 border-red-500/30 text-red-400'
+              }`}
+            >
+              {testTeleMessage.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{testTeleMessage.text}</span>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Thẻ Thống Kê Nhanh */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-[#111726] border border-white/[0.08] shadow-lg">

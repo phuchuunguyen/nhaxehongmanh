@@ -18,7 +18,15 @@ import {
   Send,
   MessageSquare,
   ExternalLink,
-  RefreshCw
+  RefreshCw,
+  QrCode,
+  CreditCard,
+  Copy,
+  Check,
+  Eye,
+  Upload,
+  Image as ImageIcon,
+  Trash2
 } from 'lucide-react';
 
 export const AdminSettingsTab: React.FC = () => {
@@ -62,6 +70,24 @@ export const AdminSettingsTab: React.FC = () => {
       ...prev,
       [field]: value,
     }));
+  };
+
+  const handleQrFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg('File ảnh mã QR quá lớn (tối đa 5MB). Vui lòng chọn ảnh nhỏ hơn.');
+      setTimeout(() => setErrorMsg(''), 4000);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        handleChange('customQrUrl', reader.result);
+        handleChange('qrType', 'custom');
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -319,11 +345,261 @@ export const AdminSettingsTab: React.FC = () => {
           </div>
         </div>
 
-        {/* Nhóm 5: Thông Báo Đầu Trang */}
+        {/* Nhóm 5: Cấu Hình Mã QR & Tài Khoản Ngân Hàng Thanh Toán */}
+        <div className="p-6 rounded-3xl bg-[#111726] border border-amber-400/20 space-y-5 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
+            <div>
+              <h4 className="text-sm font-black text-white flex items-center gap-2">
+                <QrCode className="w-4 h-4 text-amber-400" />
+                <span>5. Cấu Hình Mã QR Thanh Toán Chuyển Khoản</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                  {config.qrType === 'custom' ? 'Ảnh QR Riêng' : 'VietQR Tự Động'}
+                </span>
+              </h4>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Chủ xe có thể tự động tạo mã VietQR theo STK hoặc tải ảnh mã QR riêng của mình lên.
+              </p>
+            </div>
+
+            {/* Chuyển đổi phương thức QR */}
+            <div className="flex items-center gap-1 bg-[#090d16] p-1 rounded-xl border border-white/[0.08] self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => handleChange('qrType', 'vietqr')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  (config.qrType || 'vietqr') === 'vietqr'
+                    ? 'bg-amber-400 text-slate-950 shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Mã VietQR Tự Động
+              </button>
+              <button
+                type="button"
+                onClick={() => handleChange('qrType', 'custom')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  config.qrType === 'custom'
+                    ? 'bg-amber-400 text-slate-950 shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Tải Ảnh QR Riêng
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Cột Trái: Cấu hình theo chế độ đã chọn */}
+            <div className="lg:col-span-8 space-y-4">
+              {config.qrType === 'custom' ? (
+                /* Chế độ: Tải ảnh mã QR riêng của chủ xe */
+                <div className="p-5 rounded-2xl bg-[#090d16] border border-white/[0.1] space-y-4 text-xs">
+                  <div className="flex items-center gap-2 text-amber-400 font-bold">
+                    <Upload className="w-4 h-4" />
+                    <span>Tải Lên Ảnh Mã QR Riêng Của Nhà Xe (MoMo, ZaloPay hoặc Ngân Hàng)</span>
+                  </div>
+                  <p className="text-slate-300 text-[11px] leading-relaxed">
+                    Bạn có thể chọn ảnh mã QR lưu trên máy tính/điện thoại (ảnh chụp từ app ngân hàng, ảnh mã in trên xe, v.v.). Khi khách đặt vé, hệ thống sẽ hiển thị ảnh QR này.
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {/* Nút upload file */}
+                    <div>
+                      <label className="block font-bold text-slate-300 mb-1.5">Tải file ảnh từ máy</label>
+                      <label className="flex flex-col items-center justify-center border-2 border-dashed border-white/[0.15] hover:border-amber-400/60 rounded-xl p-4 cursor-pointer bg-white/[0.02] hover:bg-white/[0.04] transition-all">
+                        <Upload className="w-6 h-6 text-amber-400 mb-1" />
+                        <span className="text-xs font-bold text-white">Bấm để chọn ảnh QR</span>
+                        <span className="text-[10px] text-slate-500 mt-0.5">Hỗ trợ PNG, JPG, WEBP (Max 5MB)</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleQrFileUpload}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    {/* Hoặc dán URL ảnh */}
+                    <div>
+                      <label className="block font-bold text-slate-300 mb-1.5">Hoặc dán link URL ảnh QR</label>
+                      <input
+                        type="url"
+                        value={config.customQrUrl || ''}
+                        onChange={(e) => handleChange('customQrUrl', e.target.value)}
+                        placeholder="https://.../my-qr-code.jpg"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1424] border border-white/[0.12] text-white focus:border-amber-400 text-xs"
+                      />
+                      {config.customQrUrl && (
+                        <button
+                          type="button"
+                          onClick={() => handleChange('customQrUrl', '')}
+                          className="mt-2 text-[11px] text-red-400 hover:text-red-300 flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Xóa ảnh QR này</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Thông tin số tài khoản phụ trợ đi kèm */}
+                  <div className="pt-3 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-bold text-slate-300 mb-1">Số tài khoản / SĐT hiển thị kèm</label>
+                      <input
+                        type="text"
+                        value={config.bankAccountNumber || ''}
+                        onChange={(e) => handleChange('bankAccountNumber', e.target.value)}
+                        placeholder="Ví dụ: 0981524444"
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#0e1424] border border-white/[0.12] text-amber-400 font-mono font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-slate-300 mb-1">Tên chủ tài khoản</label>
+                      <input
+                        type="text"
+                        value={config.bankAccountName || ''}
+                        onChange={(e) => handleChange('bankAccountName', e.target.value.toUpperCase())}
+                        placeholder="Ví dụ: NHA XE HONG MANH"
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#0e1424] border border-white/[0.12] text-white uppercase font-bold"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* Chế độ: VietQR tự động */
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div>
+                    <label className="block font-bold text-slate-300 mb-1">Chọn Ngân Hàng *</label>
+                    <select
+                      value={config.bankId || 'MB'}
+                      onChange={(e) => {
+                        const selectedId = e.target.value;
+                        const bankNames: Record<string, string> = {
+                          MB: 'MBBank (Ngân hàng Quân đội)',
+                          VCB: 'Vietcombank (Ngoại thương VN)',
+                          TCB: 'Techcombank (Kỹ thương VN)',
+                          ICB: 'VietinBank (Công thương VN)',
+                          BIDV: 'BIDV (Đầu tư & Phát triển VN)',
+                          ACB: 'ACB (Á Châu)',
+                          TPB: 'TPBank (Tiên Phong)',
+                          VPB: 'VPBank (Việt Nam Thịnh Vượng)',
+                          STB: 'Sacombank (Sài Gòn Thương Tín)',
+                          VBA: 'Agribank (Nông nghiệp & PTNT)',
+                          HDB: 'HDBank (Phát triển TP.HCM)',
+                          MSB: 'MSB (Hàng Hải)',
+                        };
+                        handleChange('bankId', selectedId);
+                        handleChange('bankName', bankNames[selectedId] || selectedId);
+                      }}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white focus:border-amber-400 font-bold"
+                    >
+                      <option value="MB">MBBank - Ngân hàng Quân đội (Khuyên dùng)</option>
+                      <option value="VCB">Vietcombank - TMCP Ngoại Thương VN</option>
+                      <option value="TCB">Techcombank - TMCP Kỹ Thương VN</option>
+                      <option value="ICB">VietinBank - Ngân hàng Công Thương</option>
+                      <option value="BIDV">BIDV - Đầu Tư & Phát Triển VN</option>
+                      <option value="ACB">ACB - Ngân hàng Á Châu</option>
+                      <option value="TPB">TPBank - Ngân hàng Tiên Phong</option>
+                      <option value="VPB">VPBank - Việt Nam Thịnh Vượng</option>
+                      <option value="STB">Sacombank - Sài Gòn Thương Tín</option>
+                      <option value="VBA">Agribank - Nông nghiệp & PTNT</option>
+                      <option value="HDB">HDBank - Phát Triển TP.HCM</option>
+                      <option value="MSB">MSB - Ngân hàng Hàng Hải</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-300 mb-1">Mã Viết Tắt (BIN code)</label>
+                    <input
+                      type="text"
+                      value={config.bankId || 'MB'}
+                      onChange={(e) => handleChange('bankId', e.target.value.toUpperCase())}
+                      placeholder="Ví dụ: MB, VCB, BIDV..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white focus:border-amber-400 font-mono font-bold"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-300 mb-1">Số Tài Khoản Nhận Tiền *</label>
+                    <input
+                      type="text"
+                      required
+                      value={config.bankAccountNumber || '0981524444'}
+                      onChange={(e) => handleChange('bankAccountNumber', e.target.value.replace(/\s+/g, ''))}
+                      placeholder="Nhập số tài khoản ngân hàng..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-amber-400 focus:border-amber-400 font-mono font-black text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-300 mb-1">Tên Chủ Tài Khoản (Không dấu) *</label>
+                    <input
+                      type="text"
+                      required
+                      value={config.bankAccountName || 'NHA XE HONG MANH'}
+                      onChange={(e) => handleChange('bankAccountName', e.target.value.toUpperCase())}
+                      placeholder="Ví dụ: NGUYEN VAN A hoặc NHA XE HONG MANH"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white focus:border-amber-400 font-bold uppercase"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block font-bold text-slate-300 mb-1">Tên Hiển Thị Ngân Hàng</label>
+                    <input
+                      type="text"
+                      value={config.bankName || 'MBBank (Ngân hàng TMCP Quân đội)'}
+                      onChange={(e) => handleChange('bankName', e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Cột Phải: Khung Xem Trước Mã QR Thực Tế */}
+            <div className="lg:col-span-4 p-4 rounded-2xl bg-[#090d16] border border-white/[0.08] flex flex-col items-center text-center space-y-2.5">
+              <div className="flex items-center justify-between w-full pb-2 border-b border-white/[0.06]">
+                <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
+                  <Eye className="w-3.5 h-3.5 text-amber-400" /> Xem Trước Mã QR
+                </span>
+                <span className="text-[10px] font-semibold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded">
+                  {config.qrType === 'custom' ? 'Ảnh riêng' : 'VietQR Napas'}
+                </span>
+              </div>
+
+              <div className="bg-white p-2 rounded-xl shadow-md w-40 h-40 flex items-center justify-center overflow-hidden">
+                {config.qrType === 'custom' && config.customQrUrl ? (
+                  <img
+                    src={config.customQrUrl}
+                    alt="Mã QR riêng của chủ xe"
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <img
+                    src={`https://img.vietqr.io/image/${config.bankId || 'MB'}-${config.bankAccountNumber || '0981524444'}-compact2.png?amount=${config.defaultTicketPrice || 160000}&addInfo=${encodeURIComponent('HM-TEST 0981524444')}&accountName=${encodeURIComponent(config.bankAccountName || 'NHA XE HONG MANH')}`}
+                    alt="Mã QR VietQR"
+                    className="w-full h-full object-contain"
+                  />
+                )}
+              </div>
+
+              <div className="text-[11px] text-slate-400 space-y-0.5">
+                <div className="font-bold text-white">{config.bankAccountName || 'NHA XE HONG MANH'}</div>
+                <div>STK: <span className="font-mono text-amber-400 font-bold">{config.bankAccountNumber || '0981524444'}</span></div>
+                <div className="text-[10px] text-slate-500">
+                  {config.qrType === 'custom' ? 'Khách sẽ quét ảnh QR riêng này' : `${config.bankName || 'MBBank'} (Tự động điền tiền & mã vé)`}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Nhóm 6: Thông Báo Đầu Trang */}
         <div className="p-6 rounded-3xl bg-[#111726] border border-white/[0.08] space-y-4">
           <h4 className="text-sm font-black text-white flex items-center gap-2 pb-3 border-b border-white/[0.08]">
             <Bell className="w-4 h-4 text-amber-400" />
-            <span>5. Thông Báo Thanh Tiêu Đề Đầu Trang (Top Banner Notice)</span>
+            <span>6. Thông Báo Thanh Tiêu Đề Đầu Trang (Top Banner Notice)</span>
           </h4>
 
           <div className="text-xs">
@@ -337,12 +613,12 @@ export const AdminSettingsTab: React.FC = () => {
           </div>
         </div>
 
-        {/* Nhóm 6: Cấu Hình Báo Tin Nhắn Đặt Vé Về Telegram & Zalo (Tự Động & Miễn Phí) */}
+        {/* Nhóm 7: Cấu Hình Báo Tin Nhắn Đặt Vé Về Telegram & Zalo (Tự Động & Miễn Phí) */}
         <div className="p-6 rounded-3xl bg-gradient-to-br from-[#111726] to-[#0c1322] border border-sky-500/20 space-y-5 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
             <h4 className="text-sm font-black text-white flex items-center gap-2">
               <Send className="w-4 h-4 text-sky-400" />
-              <span>6. Cấu Hình Báo Đặt Vé Về Telegram & Zalo Chủ Xe</span>
+              <span>7. Cấu Hình Báo Đặt Vé Về Telegram & Zalo Chủ Xe</span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                 Rung Chuông Tức Thì
               </span>

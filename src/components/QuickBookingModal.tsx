@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { BookingSearchQuery, RouteSchedule, BookingRecord } from '../types';
-import { X, Phone, CheckCircle2, Bus, Calendar, MapPin, Armchair, AlertCircle, ShieldCheck, Send, MessageSquare, Copy, Check, ExternalLink } from 'lucide-react';
+import { X, Phone, CheckCircle2, Bus, Calendar, MapPin, Armchair, AlertCircle, ShieldCheck, Send, MessageSquare, Copy, Check, ExternalLink, QrCode, CreditCard } from 'lucide-react';
 import { configService } from '../services/configService';
 import { bookingService } from '../services/bookingService';
 import { notificationService } from '../services/notificationService';
@@ -27,6 +27,10 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
   const [isSuccess, setIsSuccess] = useState(false);
   const [bookingCode, setBookingCode] = useState('');
   const [formError, setFormError] = useState('');
+  const todayStr = new Date().toISOString().split('T')[0];
+  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
+  const [copiedBank, setCopiedBank] = useState(false);
+  const [copiedTransferInfo, setCopiedTransferInfo] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [telegramStatus, setTelegramStatus] = useState<'sent' | 'pending' | 'disabled'>('pending');
   const [copiedText, setCopiedText] = useState(false);
@@ -58,21 +62,65 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
     };
   }, [isOpen, onClose]);
 
+  const originText = selectedRoute ? selectedRoute.origin : searchQuery?.origin || 'Ia Grai, Gia Lai';
+  const destText = selectedRoute ? selectedRoute.destination : searchQuery?.destination || 'Hoài Ân, Bình Định';
+  const dateText = selectedDate;
+
   // Sync state when modal opens or query changes
   useEffect(() => {
     if (isOpen) {
       setIsSuccess(false);
       setFormError('');
       setCopiedText(false);
+      setCopiedBank(false);
+      setCopiedTransferInfo(false);
       setCurrentBooking(null);
-      
-      // Auto pre-select seat count based on search query if available
+
+      // Auto pre-select departure date from search query (đảm bảo không nhỏ hơn hôm nay)
+      const validInitialDate =
+        searchQuery?.departureDate && searchQuery.departureDate >= todayStr
+          ? searchQuery.departureDate
+          : todayStr;
+      setSelectedDate(validInitialDate);
+
+      // Khóa ghế động: lấy các ghế đã đặt trong ngày
+      const initialBooked = bookingService.getBookedSeats(validInitialDate, originText, destText);
+      const allSeats = ['VIP-01', 'VIP-02', 'VIP-03', 'VIP-04', 'VIP-05', 'VIP-06', 'VIP-07', 'VIP-08'];
+      const availableList = allSeats.filter((s) => !initialBooked.includes(s));
+
       const neededSeats = searchQuery?.passengers || 1;
-      const defaultAvailable = ['VIP-01', 'VIP-03', 'VIP-04', 'VIP-05', 'VIP-07', 'VIP-08'];
-      const preSelected = defaultAvailable.slice(0, Math.min(neededSeats, defaultAvailable.length));
-      setSelectedSeats(preSelected.length > 0 ? preSelected : ['VIP-01']);
+      const preSelected = availableList.slice(0, Math.min(neededSeats, availableList.length));
+      setSelectedSeats(preSelected.length > 0 ? preSelected : (availableList[0] ? [availableList[0]] : []));
     }
-  }, [isOpen, searchQuery, selectedRoute]);
+  }, [isOpen, searchQuery, selectedRoute, originText, destText, todayStr]);
+
+  // Cập nhật lại ghế đang chọn nếu người dùng đổi ngày mà ghế đó đã có người đặt
+  useEffect(() => {
+    if (!isOpen) return;
+    const currentBooked = bookingService.getBookedSeats(selectedDate, originText, destText);
+    setSelectedSeats((prev) => {
+      const validSeats = prev.filter((seat) => !currentBooked.includes(seat));
+      if (validSeats.length > 0) return validSeats;
+      const allSeats = ['VIP-01', 'VIP-02', 'VIP-03', 'VIP-04', 'VIP-05', 'VIP-06', 'VIP-07', 'VIP-08'];
+      const firstFree = allSeats.find((s) => !currentBooked.includes(s));
+      return firstFree ? [firstFree] : [];
+    });
+  }, [selectedDate, originText, destText, isOpen]);
+
+  // Lấy danh sách các ghế đã được đặt trong ngày theo tuyến xe
+  const bookedSeats = bookingService.getBookedSeats(dateText, originText, destText);
+
+  // Danh sách các vị trí ghế VIP trên Limousine JAC Sunray 81H-037.61 (Cập nhật trạng thái động)
+  const cabins = [
+    { id: 'VIP-01', name: 'Ghế 01 (Cạnh cửa)', available: !bookedSeats.includes('VIP-01') },
+    { id: 'VIP-02', name: 'Ghế 02 (Cạnh cửa)', available: !bookedSeats.includes('VIP-02') },
+    { id: 'VIP-03', name: 'Ghế 03 (Khoang giữa)', available: !bookedSeats.includes('VIP-03') },
+    { id: 'VIP-04', name: 'Ghế 04 (Khoang giữa)', available: !bookedSeats.includes('VIP-04') },
+    { id: 'VIP-05', name: 'Ghế 05 (Khoang giữa)', available: !bookedSeats.includes('VIP-05') },
+    { id: 'VIP-06', name: 'Ghế 06 (Khoang giữa)', available: !bookedSeats.includes('VIP-06') },
+    { id: 'VIP-07', name: 'Ghế 07 (Hàng sau)', available: !bookedSeats.includes('VIP-07') },
+    { id: 'VIP-08', name: 'Ghế 08 (Hàng sau)', available: !bookedSeats.includes('VIP-08') },
+  ];
 
   // Handle seat toggle
   const toggleSeat = useCallback((id: string, available: boolean) => {
@@ -83,7 +131,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
         if (prev.length > 1) {
           return prev.filter((s) => s !== id);
         }
-        return prev; // keep at least 1 seat
+        return prev; // Giữ ít nhất 1 ghế
       } else {
         return [...prev, id];
       }
@@ -93,22 +141,6 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
   // Giá vé niêm yết
   const unitPrice = selectedRoute ? selectedRoute.price : config.defaultTicketPrice;
   const totalPrice = unitPrice * selectedSeats.length;
-
-  const originText = selectedRoute ? selectedRoute.origin : searchQuery?.origin || 'Ia Grai, Gia Lai';
-  const destText = selectedRoute ? selectedRoute.destination : searchQuery?.destination || 'Hoài Ân, Bình Định';
-  const dateText = searchQuery?.departureDate || new Date().toISOString().split('T')[0];
-
-  // Danh sách các vị trí ghế VIP trên Limousine JAC Sunray 81H-037.61
-  const cabins = [
-    { id: 'VIP-01', name: 'Ghế 01 (Cạnh cửa)', available: true },
-    { id: 'VIP-02', name: 'Ghế 02', available: false },
-    { id: 'VIP-03', name: 'Ghế 03 (Khoang giữa)', available: true },
-    { id: 'VIP-04', name: 'Ghế 04', available: true },
-    { id: 'VIP-05', name: 'Ghế 05 (Khoang giữa)', available: true },
-    { id: 'VIP-06', name: 'Ghế 06', available: false },
-    { id: 'VIP-07', name: 'Ghế 07 (Hàng sau)', available: true },
-    { id: 'VIP-08', name: 'Ghế 08 (Hàng sau)', available: true },
-  ];
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -291,6 +323,93 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                 </div>
               </div>
 
+              {/* Khối Thanh Toán Chuyển Khoản Nhanh VietQR / QR Riêng */}
+              <div className="p-4 rounded-2xl bg-[#0d1527] border border-amber-400/30 max-w-md mx-auto text-left space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
+                  <div className="flex items-center gap-2 text-amber-400 font-extrabold text-xs">
+                    <QrCode className="w-4 h-4" />
+                    <span>
+                      {config.qrType === 'custom' && config.customQrUrl
+                        ? 'Quét Mã QR Nhà Xe Để Chuyển Khoản:'
+                        : 'Quét Mã VietQR Chuyển Khoản Nhanh:'}
+                    </span>
+                  </div>
+                  <span className="text-[10px] bg-amber-400/10 text-amber-300 font-bold px-2 py-0.5 rounded border border-amber-400/20">
+                    {config.qrType === 'custom' && config.customQrUrl ? 'QR Nhà Xe' : 'Napas 24/7'}
+                  </span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  {/* Ảnh Mã QR (Tự động VietQR hoặc Ảnh riêng chủ xe tải lên) */}
+                  <div className="bg-white p-2 rounded-xl shadow-md shrink-0 w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center overflow-hidden">
+                    <img
+                      src={
+                        config.qrType === 'custom' && config.customQrUrl
+                          ? config.customQrUrl
+                          : `https://img.vietqr.io/image/${config.bankId || 'MB'}-${config.bankAccountNumber || '0981524444'}-compact2.png?amount=${totalPrice}&addInfo=${encodeURIComponent(bookingCode + ' ' + (customerPhone ? customerPhone.replace(/[^0-9]/g, '') : ''))}&accountName=${encodeURIComponent(config.bankAccountName || 'NHA XE HONG MANH')}`
+                      }
+                      alt="Mã QR thanh toán vé xe Hồng Mạnh"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+
+                  {/* Chi tiết tài khoản ngân hàng */}
+                  <div className="flex-1 space-y-2 text-xs w-full">
+                    <div>
+                      <span className="text-slate-400 block text-[11px]">Ngân hàng:</span>
+                      <span className="font-bold text-white">{config.bankName || 'MBBank'} ({config.bankId || 'MB'})</span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-1">
+                      <div>
+                        <span className="text-slate-400 block text-[11px]">Số tài khoản:</span>
+                        <span className="font-mono font-bold text-amber-400 text-sm">{config.bankAccountNumber || '0981524444'}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(config.bankAccountNumber || '0981524444');
+                          setCopiedBank(true);
+                          setTimeout(() => setCopiedBank(false), 2500);
+                        }}
+                        className="px-2 py-1 rounded bg-white/[0.08] hover:bg-white/[0.15] text-[11px] text-slate-200 flex items-center gap-1 cursor-pointer border border-white/[0.1]"
+                      >
+                        {copiedBank ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedBank ? 'Đã chép' : 'Chép STK'}</span>
+                      </button>
+                    </div>
+
+                    <div>
+                      <span className="text-slate-400 block text-[11px]">Chủ tài khoản:</span>
+                      <span className="font-bold text-white uppercase">{config.bankAccountName || 'NHA XE HONG MANH'}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-1 pt-1 border-t border-white/[0.06]">
+                      <div>
+                        <span className="text-slate-400 block text-[11px]">Cú pháp:</span>
+                        <span className="font-mono font-bold text-sky-400">{bookingCode}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(`${bookingCode} ${customerPhone.replace(/[^0-9]/g, '')}`);
+                          setCopiedTransferInfo(true);
+                          setTimeout(() => setCopiedTransferInfo(false), 2500);
+                        }}
+                        className="px-2 py-1 rounded bg-white/[0.08] hover:bg-white/[0.15] text-[11px] text-slate-200 flex items-center gap-1 cursor-pointer border border-white/[0.1]"
+                      >
+                        {copiedTransferInfo ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedTransferInfo ? 'Đã chép' : 'Chép cú pháp'}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-[10px] text-slate-400 italic text-center sm:text-left">
+                  * Mở ứng dụng ngân hàng quét mã để chuyển khoản chính xác số tiền {totalPrice.toLocaleString('vi-VN')} đ.
+                </p>
+              </div>
+
               {/* Khối Gửi Zalo Trực Tiếp Cho Chủ Xe (Rất Tiện Lợi & Chuẩn Xác) */}
               <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-900/30 to-indigo-950/40 border border-blue-500/30 max-w-md mx-auto text-left space-y-3">
                 <div className="flex items-center gap-2 text-sky-400 font-bold text-xs">
@@ -355,26 +474,40 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
             /* Form Đặt Vé Trực Quan */
             <form onSubmit={handleBookingSubmit} className="space-y-4">
               
-              {/* Tóm tắt lộ trình & Giờ xe */}
-              <div className="p-3.5 rounded-2xl bg-[#090d16] border border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs">
+              {/* Tóm tắt lộ trình & Ngày khởi hành với input trực quan */}
+              <div className="p-3.5 rounded-2xl bg-[#090d16] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-amber-400 shrink-0" />
                   <span className="text-white font-bold">{originText}</span>
                   <span className="text-slate-500">➔</span>
                   <span className="text-white font-bold">{destText}</span>
                 </div>
-                <div className="flex items-center gap-2 text-slate-400 font-medium">
-                  <div className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{dateText}</span>
+
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 bg-white/[0.05] px-2.5 py-1 rounded-xl border border-white/[0.1]">
+                    <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <label className="text-[11px] text-slate-300 font-semibold shrink-0">Ngày đi:</label>
+                    <input
+                      type="date"
+                      min={todayStr}
+                      value={selectedDate}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      className="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer"
+                    />
                   </div>
-                  <span>•</span>
-                  <div className="flex items-center gap-1 text-emerald-400">
+                  <div className="hidden sm:flex items-center gap-1 text-emerald-400 text-[11px] font-semibold">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Đón tận nhà</span>
                   </div>
                 </div>
               </div>
+
+              {bookedSeats.length >= 8 && (
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>Chuyến xe ngày {selectedDate} hiện đã kín chỗ. Vui lòng chọn ngày khác hoặc liên hệ hotline <strong>{config.hotline1}</strong>!</span>
+                </div>
+              )}
 
               {/* Sơ đồ chọn ghế VIP trực quan dạng Cabin Hạng Thương Gia */}
               <div className="p-4 rounded-2xl bg-[#090d16] border border-white/[0.08]">

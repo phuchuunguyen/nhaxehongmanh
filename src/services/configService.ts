@@ -11,7 +11,7 @@ export const DEFAULT_COMPANY_CONFIG: CompanyConfig = {
   licensePlate: '81H-037.61',
   vehicleModel: 'JAC Sunray VIP 2025',
   hotline1: '098.152.4444',
-  hotline2: '0906.945.950',
+  hotline2: '0974.155.455',
   zaloPhone: '0981524444',
   email: 'nhaxehongmanh@gmail.com',
   defaultTicketPrice: 160000,
@@ -25,6 +25,13 @@ export const DEFAULT_COMPANY_CONFIG: CompanyConfig = {
   enableTelegramNotify: true,
   telegramBotToken: '',
   telegramChatId: '',
+  // Thông tin tài khoản ngân hàng chuyển khoản VietQR / QR Riêng
+  qrType: 'vietqr',
+  customQrUrl: '',
+  bankId: 'MB',
+  bankAccountNumber: '0981524444',
+  bankAccountName: 'NHA XE HONG MANH',
+  bankName: 'MBBank (Ngân hàng TMCP Quân đội)',
 };
 
 const STORAGE_KEY = 'hongmanh_company_config';
