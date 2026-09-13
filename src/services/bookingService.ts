@@ -13,43 +13,6 @@ import {
 
 const STORAGE_KEY = 'hongmanh_bookings_records';
 
-const SAMPLE_INITIAL_BOOKINGS: BookingRecord[] = [
-  {
-    id: 'sample-1',
-    bookingCode: 'HM-829140',
-    customerName: 'Trần Văn Hoàng',
-    customerPhone: '0983112233',
-    pickupPoint: '32A Nguyễn Trãi, TT. Ia Kha, Ia Grai',
-    origin: 'Ia Grai, Gia Lai',
-    destination: 'Sân Bay Phù Cát, Bình Định',
-    departureDate: new Date().toISOString().split('T')[0],
-    selectedSeats: ['VIP-01', 'VIP-02'],
-    unitPrice: 160000,
-    totalPrice: 320000,
-    status: 'pending',
-    createdAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(),
-    telegramNotified: true,
-    notes: 'Khách đi chuyến sáng 05h00, mang 1 vali vừa.',
-  },
-  {
-    id: 'sample-2',
-    bookingCode: 'HM-618294',
-    customerName: 'Nguyễn Thị Mai Lan',
-    customerPhone: '0912445566',
-    pickupPoint: 'Đón tại ngã 3 Phù Cát (đối diện bưu điện)',
-    origin: 'Hoài Ân, Bình Định',
-    destination: 'TP. Pleiku, Gia Lai',
-    departureDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
-    selectedSeats: ['VIP-03'],
-    unitPrice: 160000,
-    totalPrice: 160000,
-    status: 'confirmed',
-    createdAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
-    telegramNotified: true,
-    notes: 'Đã gọi điện chốt giờ đón 10h00.',
-  },
-];
-
 type BookingSubscriber = (bookings: BookingRecord[]) => void;
 
 class BookingService {
@@ -58,21 +21,31 @@ class BookingService {
 
   constructor() {
     this.bookings = this.loadBookings();
+    // Tự động đồng bộ và dọn dẹp sạch sẽ dữ liệu mẫu cũ trong LocalStorage
+    this.save();
   }
 
   private loadBookings(): BookingRecord[] {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
+      if (stored !== null) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+        if (Array.isArray(parsed)) {
+          // Lọc bỏ hoàn toàn các đơn đặt vé mẫu cũ nếu từng tồn tại trong trình duyệt
+          return parsed.filter(
+            (b) =>
+              b &&
+              b.id !== 'sample-1' &&
+              b.id !== 'sample-2' &&
+              b.bookingCode !== 'HM-829140' &&
+              b.bookingCode !== 'HM-618294'
+          );
         }
       }
     } catch (e) {
       console.error('Lỗi khi đọc danh sách vé từ localStorage:', e);
     }
-    return SAMPLE_INITIAL_BOOKINGS;
+    return [];
   }
 
   private save() {
@@ -211,6 +184,11 @@ class BookingService {
 
   public deleteBooking(id: string): void {
     this.bookings = this.bookings.filter((b) => b.id !== id);
+    this.save();
+  }
+
+  public clearAllBookings(): void {
+    this.bookings = [];
     this.save();
   }
 

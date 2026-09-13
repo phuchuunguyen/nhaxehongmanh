@@ -67,6 +67,17 @@ export const AdminBookingsTab: React.FC = () => {
     }
   };
 
+  const handleClearAll = () => {
+    if (bookings.length === 0) return;
+    if (
+      window.confirm(
+        'Bạn có chắc chắn muốn XÓA TẤT CẢ các đơn đặt vé không? Thao tác này sẽ dọn sạch toàn bộ danh sách vé và không thể phục hồi.'
+      )
+    ) {
+      bookingService.clearAllBookings();
+    }
+  };
+
   const handleSendTestTelegram = async () => {
     setTestTeleLoading(true);
     setTestTeleMessage(null);
@@ -142,6 +153,19 @@ export const AdminBookingsTab: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
+          {/* Nút Xóa Sạch Tất Cả Đơn (Chỉ hiện khi có đơn) */}
+          {bookings.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearAll}
+              className="px-3.5 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
+              title="Xóa sạch toàn bộ các đơn đặt vé"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Xóa Sạch Tất Cả ({bookings.length})</span>
+            </button>
+          )}
+
           {/* Nút Đồng Bộ Supabase */}
           <button
             type="button"
@@ -267,10 +291,20 @@ export const AdminBookingsTab: React.FC = () => {
 
       {/* Danh Sách Đơn Đặt Vé */}
       <div className="space-y-3">
-        {filteredBookings.length === 0 ? (
+        {bookings.length === 0 ? (
+          <div className="p-12 rounded-2xl bg-[#111726] border border-white/[0.08] text-center space-y-3 shadow-lg">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+              <CheckCircle2 className="w-7 h-7" />
+            </div>
+            <div className="text-base font-bold text-white">Chưa Có Đơn Đặt Vé Nào</div>
+            <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+              Hệ thống đã dọn sạch toàn bộ dữ liệu mẫu. Website đang trong trạng thái sẵn sàng tiếp nhận đơn đặt vé trực tuyến 24/7 từ khách hàng. Khi có khách đặt vé, đơn sẽ lập tức xuất hiện tại đây.
+            </p>
+          </div>
+        ) : filteredBookings.length === 0 ? (
           <div className="p-10 rounded-2xl bg-[#111726] border border-white/[0.08] text-center text-slate-400">
             <Clock className="w-10 h-10 mx-auto text-slate-600 mb-2" />
-            <p className="text-sm font-medium">Không tìm thấy đơn đặt vé nào phù hợp.</p>
+            <p className="text-sm font-medium">Không tìm thấy đơn đặt vé nào phù hợp với bộ lọc/tìm kiếm.</p>
           </div>
         ) : (
           filteredBookings.map((booking) => (
