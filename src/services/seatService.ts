@@ -1,9 +1,14 @@
-﻿/**
+/**
  * Seat Service - Quản lý cấu hình sơ đồ ghế xe khách 16 chỗ
  * Hỗ trợ Thêm, Sửa, Xóa, Khóa bảo trì và Khôi phục mặc định 16 ghế
  */
 
 import { VehicleSeat, SeatMapConfig } from '../types';
+import {
+  isSupabaseConfigured,
+  saveAppConfigToSupabase,
+  fetchAppConfigFromSupabase,
+} from '../lib/supabase';
 
 const STORAGE_KEY = 'hongmanh_seat_map_config';
 
@@ -43,6 +48,29 @@ class SeatService {
 
   constructor() {
     this.config = this.loadConfig();
+    if (isSupabaseConfigured) {
+      this.syncFromCloud();
+    }
+  }
+
+  public async syncFromCloud(): Promise<void> {
+    if (!isSupabaseConfigured) return;
+    try {
+      const cloudSeats = await fetchAppConfigFromSupabase<SeatMapConfig>('seat_map');
+      if (cloudSeats && Array.isArray(cloudSeats.seats) && cloudSeats.seats.length > 0) {
+        this.config = {
+          ...DEFAULT_SEAT_MAP_CONFIG,
+          ...cloudSeats,
+          seats: cloudSeats.seats,
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.config));
+        } catch (e) {}
+        this.notify();
+      }
+    } catch (err) {
+      console.warn('Lỗi fetch seat_map từ Supabase:', err);
+    }
   }
 
   private loadConfig(): SeatMapConfig {
@@ -71,6 +99,12 @@ class SeatService {
       console.error('Lỗi khi lưu cấu hình sơ đồ ghế:', e);
     }
     this.notify();
+
+    if (isSupabaseConfigured) {
+      saveAppConfigToSupabase('seat_map', this.config).catch((err) => {
+        console.warn('Lỗi lưu seat_map lên Supabase:', err);
+      });
+    }
   }
 
   private notify() {

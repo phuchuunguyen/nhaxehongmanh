@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CompanyConfig } from '../../types';
 import { configService, DEFAULT_COMPANY_CONFIG } from '../../services/configService';
 import { notificationService } from '../../services/notificationService';
+import { isSupabaseConfigured, uploadGenericImageToSupabase } from '../../lib/supabase';
 import { 
   Settings, 
   Phone, 
@@ -72,7 +73,7 @@ export const AdminSettingsTab: React.FC = () => {
     }));
   };
 
-  const handleQrFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleQrFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
@@ -80,6 +81,19 @@ export const AdminSettingsTab: React.FC = () => {
       setTimeout(() => setErrorMsg(''), 4000);
       return;
     }
+
+    if (isSupabaseConfigured) {
+      setSuccessMsg('Đang tải ảnh mã QR lên Cloud Storage...');
+      const cloudUrl = await uploadGenericImageToSupabase(file, 'qr');
+      if (cloudUrl) {
+        handleChange('customQrUrl', cloudUrl);
+        handleChange('qrType', 'custom');
+        setSuccessMsg('Đã tải ảnh mã QR lên Cloud thành công! Nhớ bấm "Lưu Tất Cả Cài Đặt" để áp dụng toàn bộ thiết bị.');
+        setTimeout(() => setSuccessMsg(''), 4000);
+        return;
+      }
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -90,7 +104,7 @@ export const AdminSettingsTab: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleLogoFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
@@ -98,6 +112,22 @@ export const AdminSettingsTab: React.FC = () => {
       setTimeout(() => setErrorMsg(''), 4000);
       return;
     }
+
+    if (isSupabaseConfigured) {
+      setSuccessMsg('Đang tải ảnh logo lên Cloud Storage...');
+      const cloudUrl = await uploadGenericImageToSupabase(file, 'branding');
+      if (cloudUrl) {
+        setConfig((prev) => ({
+          ...prev,
+          logoUrl: cloudUrl,
+          showLogo: true,
+        }));
+        setSuccessMsg('Đã tải ảnh logo lên Cloud thành công! Nhớ bấm "Lưu Tất Cả Cài Đặt" để đồng bộ sang điện thoại và máy tính.');
+        setTimeout(() => setSuccessMsg(''), 4000);
+        return;
+      }
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {

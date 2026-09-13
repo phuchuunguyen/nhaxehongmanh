@@ -8,6 +8,8 @@ import {
   saveBookingToSupabase, 
   fetchBookingsFromSupabase, 
   updateBookingStatusInSupabase, 
+  deleteBookingFromSupabase,
+  clearAllBookingsFromSupabase,
   isSupabaseConfigured 
 } from '../lib/supabase';
 
@@ -23,6 +25,9 @@ class BookingService {
     this.bookings = this.loadBookings();
     // Tự động đồng bộ và dọn dẹp sạch sẽ dữ liệu mẫu cũ trong LocalStorage
     this.save();
+    if (isSupabaseConfigured) {
+      this.syncFromCloud();
+    }
   }
 
   private loadBookings(): BookingRecord[] {
@@ -185,11 +190,23 @@ class BookingService {
   public deleteBooking(id: string): void {
     this.bookings = this.bookings.filter((b) => b.id !== id);
     this.save();
+
+    if (isSupabaseConfigured) {
+      deleteBookingFromSupabase(id).catch((err) => {
+        console.warn('Lỗi xóa vé trên Supabase:', err);
+      });
+    }
   }
 
   public clearAllBookings(): void {
     this.bookings = [];
     this.save();
+
+    if (isSupabaseConfigured) {
+      clearAllBookingsFromSupabase().catch((err) => {
+        console.warn('Lỗi dọn sạch vé trên Supabase:', err);
+      });
+    }
   }
 
   public getStats() {

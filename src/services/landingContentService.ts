@@ -14,6 +14,11 @@ import {
   HeroExperienceItem,
   HeroVehicleStat,
 } from '../types';
+import {
+  isSupabaseConfigured,
+  saveAppConfigToSupabase,
+  fetchAppConfigFromSupabase,
+} from '../lib/supabase';
 
 export const DEFAULT_HERO_EXPERIENCE: HeroExperienceItem[] = [
   {
@@ -210,6 +215,42 @@ class LandingContentService {
 
   constructor() {
     this.content = this.loadContent();
+    if (isSupabaseConfigured) {
+      this.syncFromCloud();
+    }
+  }
+
+  public async syncFromCloud(): Promise<void> {
+    if (!isSupabaseConfigured) return;
+    try {
+      const cloudContent = await fetchAppConfigFromSupabase<LandingContent>('landing_content');
+      if (cloudContent) {
+        const heroData = (cloudContent.hero || {}) as Partial<LandingHeroContent>;
+        this.content = {
+          ...DEFAULT_LANDING_CONTENT,
+          ...cloudContent,
+          visibility: { ...DEFAULT_LANDING_CONTENT.visibility, ...(cloudContent.visibility || {}) },
+          hero: {
+            ...DEFAULT_LANDING_CONTENT.hero,
+            ...heroData,
+            experienceTitle: heroData.experienceTitle || DEFAULT_LANDING_CONTENT.hero.experienceTitle,
+            experienceShowcase: (heroData.experienceShowcase && heroData.experienceShowcase.length > 0)
+              ? heroData.experienceShowcase
+              : DEFAULT_HERO_EXPERIENCE,
+            vehicleStats: (heroData.vehicleStats && heroData.vehicleStats.length > 0)
+              ? heroData.vehicleStats
+              : DEFAULT_VEHICLE_STATS,
+          },
+          about: { ...DEFAULT_LANDING_CONTENT.about, ...(cloudContent.about || {}) },
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.content));
+        } catch (e) {}
+        this.notify();
+      }
+    } catch (err) {
+      console.warn('Lỗi fetch landing_content từ Supabase:', err);
+    }
   }
 
   private loadContent(): LandingContent {
@@ -249,6 +290,12 @@ class LandingContentService {
       console.error('Lỗi khi lưu landing content:', e);
     }
     this.notify();
+
+    if (isSupabaseConfigured) {
+      saveAppConfigToSupabase('landing_content', this.content).catch((err) => {
+        console.warn('Lỗi lưu landing_content lên Supabase:', err);
+      });
+    }
   }
 
   private notify() {

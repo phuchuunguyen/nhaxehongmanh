@@ -14,6 +14,7 @@ import {
   DEFAULT_HERO_EXPERIENCE,
   DEFAULT_VEHICLE_STATS,
 } from '../../services/landingContentService';
+import { isSupabaseConfigured, uploadGenericImageToSupabase } from '../../lib/supabase';
 import {
   Eye,
   EyeOff,
@@ -166,13 +167,24 @@ export const AdminLandingPageTab: React.FC<AdminLandingPageTabProps> = ({ onNavi
     );
   };
 
-  const handleFileUploadForShowcase = (id: string, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUploadForShowcase = async (id: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
       showNotification('File ảnh quá lớn (tối đa 5MB). Vui lòng chọn file ảnh dung lượng nhỏ hơn.', 'error');
       return;
     }
+
+    if (isSupabaseConfigured) {
+      showNotification('Đang tải ảnh lên Cloud Storage...');
+      const cloudUrl = await uploadGenericImageToSupabase(file, 'showcase');
+      if (cloudUrl) {
+        handleUpdateShowcaseItem(id, 'url', cloudUrl);
+        showNotification('Đã tải ảnh lên Cloud thành công! Nhớ bấm nút "Lưu Toàn Bộ Trải Nghiệm Xe" để đồng bộ sang điện thoại và máy tính.');
+        return;
+      }
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {

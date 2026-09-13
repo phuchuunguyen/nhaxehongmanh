@@ -4,6 +4,11 @@
  */
 
 import { CompanyConfig } from '../types';
+import {
+  isSupabaseConfigured,
+  saveAppConfigToSupabase,
+  fetchAppConfigFromSupabase,
+} from '../lib/supabase';
 
 export const DEFAULT_COMPANY_CONFIG: CompanyConfig = {
   brandName: 'HỒNG MẠNH',
@@ -46,6 +51,28 @@ class ConfigService {
 
   constructor() {
     this.config = this.loadInitialConfig();
+    if (isSupabaseConfigured) {
+      this.syncFromCloud();
+    }
+  }
+
+  public async syncFromCloud(): Promise<void> {
+    if (!isSupabaseConfigured) return;
+    try {
+      const cloudConfig = await fetchAppConfigFromSupabase<CompanyConfig>('company_config');
+      if (cloudConfig) {
+        this.config = {
+          ...DEFAULT_COMPANY_CONFIG,
+          ...cloudConfig,
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.config));
+        } catch (e) {}
+        this.notify();
+      }
+    } catch (err) {
+      console.warn('Lỗi fetch company_config từ Supabase:', err);
+    }
   }
 
   private loadInitialConfig(): CompanyConfig {
@@ -73,6 +100,12 @@ class ConfigService {
       console.error('Lỗi khi lưu config vào localStorage:', e);
     }
     this.notify();
+
+    if (isSupabaseConfigured) {
+      saveAppConfigToSupabase('company_config', this.config).catch((err) => {
+        console.warn('Lỗi lưu company_config lên Supabase:', err);
+      });
+    }
   }
 
   private notify() {

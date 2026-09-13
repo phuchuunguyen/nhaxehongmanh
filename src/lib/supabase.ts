@@ -309,3 +309,120 @@ export async function updateBookingStatusInSupabase(id: string, status: BookingS
   }
 }
 
+/**
+ * Xóa một đơn đặt vé khỏi Supabase
+ */
+export async function deleteBookingFromSupabase(id: string): Promise<boolean> {
+  if (!supabase) return false;
+
+  try {
+    const { error } = await supabase.from('bookings').delete().eq('id', id);
+    if (error) throw error;
+    return true;
+  } catch (e) {
+    console.warn('Lỗi xóa đơn vé trên Supabase:', e);
+    return false;
+  }
+}
+
+/**
+ * Dọn sạch toàn bộ danh sách vé trên Supabase
+ */
+export async function clearAllBookingsFromSupabase(): Promise<boolean> {
+  if (!supabase) return false;
+
+  try {
+    const { error } = await supabase.from('bookings').delete().neq('id', '___non_existent___');
+    if (error) throw error;
+    return true;
+  } catch (e) {
+    console.warn('Lỗi xóa toàn bộ vé trên Supabase:', e);
+    return false;
+  }
+}
+
+/**
+ * Upload bất kỳ ảnh nào (Logo, Ảnh xe, QR...) lên Supabase Storage và trả về URL công khai
+ */
+export async function uploadGenericImageToSupabase(
+  file: File,
+  folder: string = 'general'
+): Promise<string | null> {
+  if (!supabase) return null;
+
+  try {
+    const fileExt = file.name.split('.').pop() || 'png';
+    const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
+    const filePath = `${folder}/${fileName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(GALLERY_BUCKET)
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
+
+    if (uploadError) {
+      console.warn('Lỗi upload file lên Supabase Storage:', uploadError);
+      return null;
+    }
+
+    const { data } = supabase.storage.from(GALLERY_BUCKET).getPublicUrl(filePath);
+    return data.publicUrl;
+  } catch (err) {
+    console.warn('Lỗi upload generic image:', err);
+    return null;
+  }
+}
+
+/**
+ * Lưu cấu hình ứng dụng (company_config, landing_content, seat_map) lên Supabase
+ */
+export async function saveAppConfigToSupabase(key: string, data: any): Promise<boolean> {
+  if (!supabase) return false;
+
+  try {
+    const { error } = await supabase
+      .from('app_configs')
+      .upsert({
+        key,
+        data,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'key' });
+
+    if (error) {
+      console.warn(`Lỗi lưu cấu hình ${key} lên Supabase:`, error.message);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn(`Lỗi đồng bộ ${key} sang Supabase:`, err);
+    return false;
+  }
+}
+
+/**
+ * Tải cấu hình ứng dụng mới nhất từ Supabase
+ */
+export async function fetchAppConfigFromSupabase<T>(key: string): Promise<T | null> {
+  if (!supabase) return null;
+
+  try {
+    const { data, error } = await supabase
+      .from('app_configs')
+      .select('data')
+      .eq('key', key)
+      .maybeSingle();
+
+    if (error) {
+      console.warn(`Lỗi tải cấu hình ${key} từ Supabase:`, error.message);
+      return null;
+    }
+
+    return (data?.data as T) || null;
+  } catch (err) {
+    console.warn(`Lỗi fetch ${key} từ Supabase:`, err);
+    return null;
+  }
+}
+
