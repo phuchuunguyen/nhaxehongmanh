@@ -4,6 +4,8 @@ import { X, Phone, CheckCircle2, Bus, Calendar, MapPin, Armchair, AlertCircle, S
 import { configService } from '../services/configService';
 import { bookingService } from '../services/bookingService';
 import { notificationService } from '../services/notificationService';
+import { seatService } from '../services/seatService';
+import { SeatMapConfig } from '../types';
 
 interface QuickBookingModalProps {
   isOpen: boolean;
@@ -20,6 +22,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
 }) => {
   // 1. All hooks must be defined at the top unconditionally (Rules of Hooks)
   const [config, setConfig] = useState(configService.getConfig());
+  const [seatConfig, setSeatConfig] = useState<SeatMapConfig>(() => seatService.getSeatConfig());
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [pickupPoint, setPickupPoint] = useState('');
@@ -36,10 +39,14 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
   const [copiedText, setCopiedText] = useState(false);
   const [currentBooking, setCurrentBooking] = useState<BookingRecord | null>(null);
 
-  // Subscribe to config changes
+  // Subscribe to config and seatConfig changes
   useEffect(() => {
     const unsub = configService.subscribe((updated) => setConfig(updated));
-    return () => unsub();
+    const unsubSeat = seatService.subscribe((sc) => setSeatConfig(sc));
+    return () => {
+      unsub();
+      unsubSeat();
+    };
   }, []);
 
   // Handle ESC key to close modal & prevent background body scrolling
@@ -83,44 +90,50 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
           : todayStr;
       setSelectedDate(validInitialDate);
 
-      // Khóa ghế động: lấy các ghế đã đặt trong ngày
+      // Khóa ghế động: lấy các ghế đã đặt trong ngày và loại trừ ghế bảo trì
       const initialBooked = bookingService.getBookedSeats(validInitialDate, originText, destText);
-      const allSeats = ['VIP-01', 'VIP-02', 'VIP-03', 'VIP-04', 'VIP-05', 'VIP-06', 'VIP-07', 'VIP-08'];
-      const availableList = allSeats.filter((s) => !initialBooked.includes(s));
+      const allActiveSeats = seatConfig.seats
+        .filter((s) => !s.isMaintenance)
+        .map((s) => s.id);
+      const availableList = allActiveSeats.filter((s) => !initialBooked.includes(s));
 
       const neededSeats = searchQuery?.passengers || 1;
       const preSelected = availableList.slice(0, Math.min(neededSeats, availableList.length));
       setSelectedSeats(preSelected.length > 0 ? preSelected : (availableList[0] ? [availableList[0]] : []));
     }
-  }, [isOpen, searchQuery, selectedRoute, originText, destText, todayStr]);
+  }, [isOpen, searchQuery, selectedRoute, originText, destText, todayStr, seatConfig]);
 
   // Cập nhật lại ghế đang chọn nếu người dùng đổi ngày mà ghế đó đã có người đặt
   useEffect(() => {
     if (!isOpen) return;
     const currentBooked = bookingService.getBookedSeats(selectedDate, originText, destText);
     setSelectedSeats((prev) => {
-      const validSeats = prev.filter((seat) => !currentBooked.includes(seat));
+      const allActiveSeats = seatConfig.seats
+        .filter((s) => !s.isMaintenance)
+        .map((s) => s.id);
+      const validSeats = prev.filter((seat) => !currentBooked.includes(seat) && allActiveSeats.includes(seat));
       if (validSeats.length > 0) return validSeats;
-      const allSeats = ['VIP-01', 'VIP-02', 'VIP-03', 'VIP-04', 'VIP-05', 'VIP-06', 'VIP-07', 'VIP-08'];
-      const firstFree = allSeats.find((s) => !currentBooked.includes(s));
+      const firstFree = allActiveSeats.find((s) => !currentBooked.includes(s));
       return firstFree ? [firstFree] : [];
     });
-  }, [selectedDate, originText, destText, isOpen]);
+  }, [selectedDate, originText, destText, isOpen, seatConfig]);
 
   // Lấy danh sách các ghế đã được đặt trong ngày theo tuyến xe
   const bookedSeats = bookingService.getBookedSeats(dateText, originText, destText);
 
-  // Danh sách các vị trí ghế VIP trên Limousine JAC Sunray 81H-037.61 (Cập nhật trạng thái động)
-  const cabins = [
-    { id: 'VIP-01', name: 'Ghế 01 (Cạnh cửa)', available: !bookedSeats.includes('VIP-01') },
-    { id: 'VIP-02', name: 'Ghế 02 (Cạnh cửa)', available: !bookedSeats.includes('VIP-02') },
-    { id: 'VIP-03', name: 'Ghế 03 (Khoang giữa)', available: !bookedSeats.includes('VIP-03') },
-    { id: 'VIP-04', name: 'Ghế 04 (Khoang giữa)', available: !bookedSeats.includes('VIP-04') },
-    { id: 'VIP-05', name: 'Ghế 05 (Khoang giữa)', available: !bookedSeats.includes('VIP-05') },
-    { id: 'VIP-06', name: 'Ghế 06 (Khoang giữa)', available: !bookedSeats.includes('VIP-06') },
-    { id: 'VIP-07', name: 'Ghế 07 (Hàng sau)', available: !bookedSeats.includes('VIP-07') },
-    { id: 'VIP-08', name: 'Ghế 08 (Hàng sau)', available: !bookedSeats.includes('VIP-08') },
-  ];
+  // Danh sách các vị trí ghế xe khách theo cấu hình động
+  const cabins = seatConfig.seats.map((seat) => {
+    const isBooked = bookedSeats.includes(seat.id);
+    const isMaintenance = Boolean(seat.isMaintenance);
+    const available = !isBooked && !isMaintenance;
+    return {
+      id: seat.id,
+      name: seat.name,
+      available,
+      isBooked,
+      isMaintenance,
+    };
+  });
 
   // Handle seat toggle
   const toggleSeat = useCallback((id: string, available: boolean) => {
@@ -502,7 +515,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                 </div>
               </div>
 
-              {bookedSeats.length >= 8 && (
+              {cabins.filter((c) => c.available).length === 0 && (
                 <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>Chuyến xe ngày {selectedDate} hiện đã kín chỗ. Vui lòng chọn ngày khác hoặc liên hệ hotline <strong>{config.hotline1}</strong>!</span>
@@ -513,7 +526,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
               <div className="p-4 rounded-2xl bg-[#090d16] border border-white/[0.08]">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/[0.06]">
                   <label className="text-xs font-extrabold text-slate-200 flex items-center gap-1.5">
-                    <Armchair className="w-4 h-4 text-amber-400" /> Sơ Đồ Ghế VIP Limousine (Biển số {config.licensePlate})
+                    <Armchair className="w-4 h-4 text-amber-400" /> {seatConfig.title} ({seatConfig.subtitle || config.licensePlate})
                   </label>
                   <span className="text-[11px] font-bold text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-500/30">
                     Đã chọn: {selectedSeats.length > 0 ? selectedSeats.join(', ') : 'Chưa chọn'}
@@ -523,15 +536,15 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                 {/* Giả lập buồng lái tài xế */}
                 <div className="flex items-center justify-between px-4 py-2 rounded-xl bg-white/[0.03] border border-white/[0.05] text-[11px] text-slate-400 mb-3">
                   <span className="flex items-center gap-1.5 font-medium">
-                    <Bus className="w-3.5 h-3.5 text-slate-500" /> Buồng lái tài xế & Cửa kính trước
+                    <Bus className="w-3.5 h-3.5 text-slate-500" /> {seatConfig.driverCabinLabel || 'Buồng lái tài xế & Cửa kính trước'}
                   </span>
                   <span className="text-[10px] text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-                    Cửa lên xuống
+                    {seatConfig.doorLabel || 'Cửa lên xuống'}
                   </span>
                 </div>
 
-                {/* Cabin Seats Grid */}
-                <div className="grid grid-cols-4 gap-2.5">
+                {/* Cabin Seats Grid (Mặc định 16 ghế - 4 cột) */}
+                <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
                   {cabins.map((cabin) => {
                     const isSelected = selectedSeats.includes(cabin.id);
                     return (
@@ -540,18 +553,21 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                         type="button"
                         onClick={() => toggleSeat(cabin.id, cabin.available)}
                         disabled={!cabin.available}
-                        className={`relative p-2.5 sm:p-3 rounded-2xl text-center border transition-all duration-200 cursor-pointer flex flex-col items-center justify-center ${
+                        title={cabin.isMaintenance ? 'Ghế đang khóa bảo trì' : cabin.isBooked ? 'Ghế đã có khách đặt' : cabin.name}
+                        className={`relative p-2 sm:p-2.5 rounded-2xl text-center border transition-all duration-200 cursor-pointer flex flex-col items-center justify-center ${
                           !cabin.available
-                            ? 'bg-black/40 border-white/[0.04] text-slate-600 cursor-not-allowed opacity-50'
+                            ? cabin.isMaintenance
+                              ? 'bg-rose-500/10 border-rose-500/20 text-rose-300/50 cursor-not-allowed opacity-60'
+                              : 'bg-black/40 border-white/[0.04] text-slate-600 cursor-not-allowed opacity-50'
                             : isSelected
                             ? 'bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/30 scale-[1.03]'
                             : 'bg-[#101726] border-white/[0.09] hover:border-amber-400/50 hover:bg-[#151f33] text-slate-200 shadow-sm'
                         }`}
                       >
-                        <Armchair className={`w-5 h-5 mb-1 ${isSelected ? 'text-slate-950 stroke-[2.5]' : cabin.available ? 'text-amber-400' : 'text-slate-600'}`} />
+                        <Armchair className={`w-4 h-4 sm:w-5 sm:h-5 mb-1 ${isSelected ? 'text-slate-950 stroke-[2.5]' : cabin.available ? 'text-amber-400' : cabin.isMaintenance ? 'text-rose-400/60' : 'text-slate-600'}`} />
                         <div className="font-extrabold text-xs tracking-tight">{cabin.id}</div>
-                        <div className={`text-[10px] font-medium mt-0.5 ${isSelected ? 'text-slate-950 font-bold' : 'text-slate-400'}`}>
-                          {cabin.available ? (isSelected ? 'Đã chọn' : 'Còn trống') : 'Đã đặt'}
+                        <div className={`text-[9px] sm:text-[10px] font-medium mt-0.5 ${isSelected ? 'text-slate-950 font-bold' : 'text-slate-400'}`}>
+                          {cabin.available ? (isSelected ? 'Đã chọn' : 'Còn trống') : cabin.isMaintenance ? 'Bảo trì' : 'Đã đặt'}
                         </div>
                       </button>
                     );
@@ -559,15 +575,18 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                 </div>
 
                 {/* Chú thích màu sắc */}
-                <div className="flex items-center justify-center gap-4 mt-3 pt-2.5 border-t border-white/[0.06] text-[11px] text-slate-400">
+                <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-3 pt-2.5 border-t border-white/[0.06] text-[10px] sm:text-[11px] text-slate-400">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-md bg-[#101726] border border-white/[0.2]" /> Còn trống
+                    <span className="w-2.5 h-2.5 rounded-md bg-[#101726] border border-white/[0.2]" /> Còn trống
                   </span>
                   <span className="flex items-center gap-1.5 text-amber-400 font-medium">
-                    <span className="w-3 h-3 rounded-md bg-amber-400 border border-amber-300" /> Đang chọn
+                    <span className="w-2.5 h-2.5 rounded-md bg-amber-400 border border-amber-300" /> Đang chọn
                   </span>
                   <span className="flex items-center gap-1.5 text-slate-500">
-                    <span className="w-3 h-3 rounded-md bg-black/50 border border-white/[0.05]" /> Đã có khách
+                    <span className="w-2.5 h-2.5 rounded-md bg-black/50 border border-white/[0.05]" /> Đã đặt
+                  </span>
+                  <span className="flex items-center gap-1.5 text-rose-400/80">
+                    <span className="w-2.5 h-2.5 rounded-md bg-rose-500/30 border border-rose-500/50" /> Bảo trì
                   </span>
                 </div>
               </div>

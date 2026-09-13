@@ -208,3 +208,21 @@ export interface LandingContent {
   about: LandingAboutContent;
   testimonials: LandingReviewItem[];
 }
+
+export interface VehicleSeat {
+  id: string; // e.g. 'VIP-01'
+  name: string; // e.g. 'Ghế 01 (Cửa lên xuống)'
+  label?: string; // e.g. 'VIP-01'
+  row?: string; // e.g. 'Hàng 1'
+  isMaintenance?: boolean; // Khóa bảo trì
+  priceOffset?: number; // Phụ thu nếu có
+}
+
+export interface SeatMapConfig {
+  title: string;
+  subtitle?: string;
+  driverCabinLabel?: string;
+  doorLabel?: string;
+  columns: number;
+  seats: VehicleSeat[];
+}

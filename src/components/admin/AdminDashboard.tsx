@@ -37,7 +37,8 @@ import { AdminSeoAlertBar } from './AdminSeoAlertBar';
 import { bookingService } from '../../services/bookingService';
 import { configService } from '../../services/configService';
 import { seoAuditService } from '../../services/seoAuditService';
-import { Ticket, Layers, Globe } from 'lucide-react';
+import { AdminSeatsTab } from './AdminSeatsTab';
+import { Ticket, Layers, Globe, Armchair } from 'lucide-react';
 
 interface AdminDashboardProps {
   user: AdminUser;
@@ -54,7 +55,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<ImageCategory>('all');
-  const [activeTab, setActiveTab] = useState<'bookings' | 'landing-page' | 'routes' | 'stops' | 'settings' | 'seo' | 'gallery' | 'database'>('bookings');
+  const [activeTab, setActiveTab] = useState<'bookings' | 'landing-page' | 'routes' | 'stops' | 'seats' | 'settings' | 'seo' | 'gallery' | 'database'>('bookings');
   const [pendingBookingsCount, setPendingBookingsCount] = useState(0);
   const [seoErrorsCount, setSeoErrorsCount] = useState(() => seoAuditService.runAudit().errorCount);
   const [seoWarningsCount, setSeoWarningsCount] = useState(() => seoAuditService.runAudit().warningCount);
@@ -483,6 +484,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
+              id="admin-tab-seats"
+              onClick={() => setActiveTab('seats')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                activeTab === 'seats'
+                  ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 font-black'
+                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+              }`}
+            >
+              <Armchair className="w-4 h-4" />
+              <span>Sơ Đồ Ghế (16 Chỗ)</span>
+            </button>
+
+            <button
               id="admin-tab-settings"
               onClick={() => setActiveTab('settings')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
@@ -572,6 +586,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {/* TAB NỘI DUNG ĐIỂM DỪNG QL19 */}
         {activeTab === 'stops' && <AdminStopsTab />}
+
+        {/* TAB QUẢN TRỊ SƠ ĐỒ GHẾ XE 16 CHỖ */}
+        {activeTab === 'seats' && <AdminSeatsTab />}
 
         {/* TAB NỘI DUNG CÀI ĐẶT TOÀN DIỆN */}
         {activeTab === 'settings' && <AdminSettingsTab />}
