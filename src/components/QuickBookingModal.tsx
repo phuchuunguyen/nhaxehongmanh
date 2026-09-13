@@ -376,15 +376,29 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                 </div>
               </div>
 
-              {/* Sơ đồ chọn ghế VIP */}
-              <div>
-                <label className="block text-xs font-bold text-slate-200 mb-2 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Armchair className="w-4 h-4 text-amber-400" /> Chọn Vị Trí Ghế Da VIP (Sunray 81H-037.61)
+              {/* Sơ đồ chọn ghế VIP trực quan dạng Cabin Hạng Thương Gia */}
+              <div className="p-4 rounded-2xl bg-[#090d16] border border-white/[0.08]">
+                <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/[0.06]">
+                  <label className="text-xs font-extrabold text-slate-200 flex items-center gap-1.5">
+                    <Armchair className="w-4 h-4 text-amber-400" /> Sơ Đồ Ghế VIP Limousine (Biển số {config.licensePlate})
+                  </label>
+                  <span className="text-[11px] font-bold text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-500/30">
+                    Đã chọn: {selectedSeats.length > 0 ? selectedSeats.join(', ') : 'Chưa chọn'}
                   </span>
-                  <span className="text-[11px] text-amber-400 font-semibold">Đã chọn: {selectedSeats.join(', ')}</span>
-                </label>
-                <div className="grid grid-cols-4 gap-2">
+                </div>
+
+                {/* Giả lập buồng lái tài xế */}
+                <div className="flex items-center justify-between px-4 py-2 rounded-xl bg-white/[0.03] border border-white/[0.05] text-[11px] text-slate-400 mb-3">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Bus className="w-3.5 h-3.5 text-slate-500" /> Buồng lái tài xế & Cửa kính trước
+                  </span>
+                  <span className="text-[10px] text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                    Cửa lên xuống
+                  </span>
+                </div>
+
+                {/* Cabin Seats Grid */}
+                <div className="grid grid-cols-4 gap-2.5">
                   {cabins.map((cabin) => {
                     const isSelected = selectedSeats.includes(cabin.id);
                     return (
@@ -393,21 +407,35 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                         type="button"
                         onClick={() => toggleSeat(cabin.id, cabin.available)}
                         disabled={!cabin.available}
-                        className={`p-2.5 rounded-2xl text-center border transition-all text-xs font-medium cursor-pointer ${
+                        className={`relative p-2.5 sm:p-3 rounded-2xl text-center border transition-all duration-200 cursor-pointer flex flex-col items-center justify-center ${
                           !cabin.available
-                            ? 'bg-black/30 border-white/[0.04] text-slate-600 cursor-not-allowed line-through'
+                            ? 'bg-black/40 border-white/[0.04] text-slate-600 cursor-not-allowed opacity-50'
                             : isSelected
-                            ? 'bg-amber-400 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/20'
-                            : 'bg-[#090d16] border-white/[0.08] text-slate-300 hover:border-amber-400/40'
+                            ? 'bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/30 scale-[1.03]'
+                            : 'bg-[#101726] border-white/[0.09] hover:border-amber-400/50 hover:bg-[#151f33] text-slate-200 shadow-sm'
                         }`}
                       >
-                        <div className="font-extrabold">{cabin.id}</div>
-                        <div className={`text-[10px] ${isSelected ? 'text-slate-950 font-bold' : 'text-slate-500'}`}>
-                          {cabin.available ? (isSelected ? 'Đã chọn' : 'Còn trống') : 'Đã bán'}
+                        <Armchair className={`w-5 h-5 mb-1 ${isSelected ? 'text-slate-950 stroke-[2.5]' : cabin.available ? 'text-amber-400' : 'text-slate-600'}`} />
+                        <div className="font-extrabold text-xs tracking-tight">{cabin.id}</div>
+                        <div className={`text-[10px] font-medium mt-0.5 ${isSelected ? 'text-slate-950 font-bold' : 'text-slate-400'}`}>
+                          {cabin.available ? (isSelected ? 'Đã chọn' : 'Còn trống') : 'Đã đặt'}
                         </div>
                       </button>
                     );
                   })}
+                </div>
+
+                {/* Chú thích màu sắc */}
+                <div className="flex items-center justify-center gap-4 mt-3 pt-2.5 border-t border-white/[0.06] text-[11px] text-slate-400">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded-md bg-[#101726] border border-white/[0.2]" /> Còn trống
+                  </span>
+                  <span className="flex items-center gap-1.5 text-amber-400 font-medium">
+                    <span className="w-3 h-3 rounded-md bg-amber-400 border border-amber-300" /> Đang chọn
+                  </span>
+                  <span className="flex items-center gap-1.5 text-slate-500">
+                    <span className="w-3 h-3 rounded-md bg-black/50 border border-white/[0.05]" /> Đã có khách
+                  </span>
                 </div>
               </div>
 
@@ -423,7 +451,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                     placeholder="Ví dụ: Nguyễn Văn An"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-all shadow-inner"
                   />
                 </div>
                 <div>
@@ -436,21 +464,22 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                     placeholder="0981xxxxxx"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-all shadow-inner"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
-                  Địa chỉ đón tận nhà (hoặc ghi chú cho nhà xe)
+                <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center justify-between">
+                  <span>Địa chỉ đón tận nhà (hoặc điểm hẹn dọc QL19)</span>
+                  <span className="text-[10px] text-emerald-400 font-medium">Miễn phí đón trả</span>
                 </label>
                 <input
                   type="text"
                   placeholder="Ví dụ: 32A Nguyễn Trãi, Ia Kha hoặc đón tại BV Đa Khoa Gia Lai..."
                   value={pickupPoint}
                   onChange={(e) => setPickupPoint(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-white/[0.12] text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-all shadow-inner"
                 />
               </div>
 

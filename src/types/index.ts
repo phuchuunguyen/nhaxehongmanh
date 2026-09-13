@@ -101,3 +101,83 @@ export interface AdminUser {
   token: string;
   name: string;
 }
+
+export interface SectionVisibility {
+  hero: boolean;
+  schedule: boolean;
+  cargo: boolean;
+  features: boolean;
+  maps: boolean;
+  gallery: boolean;
+  about: boolean;
+  testimonials: boolean;
+  floatingActions: boolean;
+}
+
+export interface LandingHeroContent {
+  badgeText: string;
+  mainHeading: string;
+  subHeading: string;
+  highlightTags: string[];
+}
+
+export interface LandingFeatureItem {
+  id: string;
+  title: string;
+  desc: string;
+  tag: string;
+  iconType?: string;
+}
+
+export interface LandingCargoRate {
+  id: string;
+  type: string;
+  time: string;
+  price: string;
+  desc: string;
+  highlight: string;
+}
+
+export interface LandingStatItem {
+  id: string;
+  value: string;
+  label: string;
+  subLabel?: string;
+}
+
+export interface LandingAboutHighlight {
+  id: string;
+  title: string;
+  desc: string;
+}
+
+export interface LandingAboutContent {
+  badge: string;
+  title: string;
+  description1: string;
+  description2: string;
+  stats: LandingStatItem[];
+  highlights: LandingAboutHighlight[];
+}
+
+export interface LandingReviewItem {
+  id: string;
+  name: string;
+  title: string;
+  route: string;
+  initials: string;
+  rating: number;
+  content: string;
+  date: string;
+}
+
+export type LandingTestimonial = LandingReviewItem;
+
+export interface LandingContent {
+  visibility: SectionVisibility;
+  hero: LandingHeroContent;
+  features: LandingFeatureItem[];
+  cargoRates: LandingCargoRate[];
+  about: LandingAboutContent;
+  testimonials: LandingReviewItem[];
+}

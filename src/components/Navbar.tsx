@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, Bus, Menu, X, Lock, Sparkles, Clock, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Phone, Bus, Menu, X, Lock, Sparkles, Clock, ArrowRight, ShieldCheck, MapPin } from 'lucide-react';
 import { configService } from '../services/configService';
 
 interface NavbarProps {
@@ -26,17 +26,17 @@ export const Navbar: React.FC<NavbarProps> = ({
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const navItems = [
     { label: 'Trang chủ', href: '#home' },
     { label: 'Lộ trình QL19', href: '#schedule' },
-    { label: 'Gửi hàng hỏa tốc', href: '#cargo' },
+    { label: 'Gửi hàng', href: '#cargo' },
     { label: 'Dàn xe VIP', href: '#features' },
-    { label: 'Bản đồ bến bãi', href: '#maps' },
-    { label: 'Thư viện ảnh', href: '#gallery' },
+    { label: 'Bến bãi', href: '#maps' },
+    { label: 'Thư viện', href: '#gallery' },
     { label: 'Liên hệ', href: '#contact' },
   ];
 
@@ -55,37 +55,47 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
       {/* Top Banner Thông Tin Sang Trọng */}
-      <div className="bg-[#070b12] text-slate-400 text-xs py-2 px-4 border-b border-white/[0.06] hidden md:block">
+      <div className="bg-[#050811] text-slate-400 text-[11px] py-1.5 px-4 border-b border-white/[0.06] hidden md:block">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5 text-amber-400 font-medium">
+          <div className="flex items-center gap-5">
+            <span className="flex items-center gap-1.5 text-amber-400 font-semibold tracking-wide">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>{config.vehicleModel} • Biển số: <strong className="text-white font-bold">{config.licensePlate}</strong></span>
+              <span>Xe Hạng Thương Gia JAC Sunray</span>
             </span>
-            <span className="text-slate-600">•</span>
+            <span className="text-slate-700">|</span>
             <span className="flex items-center gap-1.5 text-slate-300">
-              <Clock className="w-3.5 h-3.5 text-amber-500" />
-              <span>Xuất bến hàng ngày: <strong className="text-white">{config.morningDepartureTime} Gia Lai</strong> • <strong className="text-white">{config.returnDepartureTime} Bình Định</strong></span>
+              <span className="text-slate-500">Biển kiểm soát:</span>
+              <strong className="text-amber-300 font-mono tracking-wider bg-white/[0.05] px-1.5 py-0.5 rounded border border-white/[0.08]">
+                {config.licensePlate}
+              </strong>
+            </span>
+            <span className="text-slate-700">|</span>
+            <span className="flex items-center gap-1.5 text-slate-300">
+              <Clock className="w-3.5 h-3.5 text-amber-400" />
+              <span>Xuất bến: <strong className="text-white">{config.morningDepartureTime} Gia Lai</strong> • <strong className="text-white">{config.returnDepartureTime} Bình Định</strong></span>
             </span>
           </div>
 
-          <div className="flex items-center gap-5">
-            <span className="flex items-center gap-1.5 text-emerald-400 text-[11px] font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5" /> Cam kết đúng giờ 100%
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1 text-emerald-400 font-medium">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Đón trả tận nhà • Đúng giờ</span>
             </span>
             <span className="text-slate-700">|</span>
             <a
               href={`tel:${config.hotline1.replace(/[^0-9]/g, '')}`}
               className="text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1.5 transition-colors"
+              title="Gọi đường dây nóng"
             >
-              <Phone className="w-3.5 h-3.5" /> {config.hotline1} {config.hotline2 && `• ${config.hotline2}`}
+              <Phone className="w-3 h-3" />
+              <span>{config.hotline1}</span>
             </a>
             <span className="text-slate-700">|</span>
             <button
               id="nav-admin-link-desktop"
               onClick={onNavigateToAdmin}
-              className="text-slate-400 hover:text-amber-400 flex items-center gap-1 transition-colors text-xs cursor-pointer"
-              title="Khu vực quản trị"
+              className="text-slate-400 hover:text-amber-400 flex items-center gap-1 transition-colors text-[11px] cursor-pointer"
+              title="Khu vực quản trị nhà xe"
             >
               <Lock className="w-3 h-3 text-amber-400" />
               <span>Admin</span>
@@ -96,48 +106,53 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Main Navbar: Đẳng cấp Obsidian Dark & Warm Gold */}
       <nav
-        className={`transition-all duration-300 ${
+        className={`transition-all duration-300 border-b border-white/[0.08] ${
           isScrolled
-            ? 'bg-[#0b0f19]/95 backdrop-blur-xl py-3 border-b border-white/[0.08] shadow-2xl shadow-black/50'
-            : 'bg-[#0b0f19]/80 backdrop-blur-md py-4 border-b border-white/[0.05]'
+            ? 'bg-[#070c18]/95 backdrop-blur-2xl py-2.5 shadow-2xl shadow-black/80'
+            : 'bg-[#080d1a]/90 backdrop-blur-xl py-3 shadow-lg shadow-black/40'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            {/* Logo Hồng Mạnh Đẳng Cấp */}
+          <div className="flex items-center justify-between gap-3">
+            
+            {/* Logo Thương Hiệu Hồng Mạnh Đẳng Cấp */}
             <a
               href="#home"
               onClick={(e) => {
                 e.preventDefault();
                 handleNavClick('#home');
               }}
-              className="flex items-center gap-3 group focus:outline-none"
+              className="flex items-center gap-3 group focus:outline-none shrink-0"
               id="brand-logo"
             >
+              {/* Huy hiệu Logo ánh kim */}
               <div className="relative">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
-                  <Bus className="w-5 h-5 stroke-[2.5]" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-amber-500/25 group-hover:scale-105 transition-all duration-300 border border-amber-200/50">
+                  <Bus className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.3]" />
                 </div>
-                <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0b0f19]" />
+                <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#080d1a] shadow-sm animate-pulse" />
               </div>
 
+              {/* Tên thương hiệu & Phụ đề cân đối */}
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg sm:text-xl font-black tracking-tight text-white flex items-center gap-1.5 leading-none">
+                  <span className="text-base sm:text-lg font-black tracking-wider text-white uppercase leading-none group-hover:text-amber-300 transition-colors font-display">
                     {config.brandName}
                   </span>
-                  <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wider">
+                  <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30 uppercase tracking-wider font-mono">
                     VIP {config.licensePlate.split('-')[0] || '81H'}
                   </span>
                 </div>
-                <span className="text-[11px] font-medium text-slate-400 tracking-wide mt-0.5">
-                  {config.subTitle}
-                </span>
+                <div className="text-[10px] font-semibold text-slate-400 tracking-wider uppercase mt-1 flex items-center gap-1.5">
+                  <span className="text-amber-400/90">LIMOUSINE</span>
+                  <span className="text-slate-600">•</span>
+                  <span>GIA LAI ⇄ BÌNH ĐỊNH</span>
+                </div>
               </div>
             </a>
 
-            {/* Desktop Nav Items */}
-            <div className="hidden lg:flex items-center space-x-1 bg-white/[0.03] border border-white/[0.06] px-3 py-1.5 rounded-full backdrop-blur-sm">
+            {/* Desktop Nav Items: Giữ nguyên 1 dòng (whitespace-nowrap), Không bao giờ bị gãy dòng */}
+            <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-[#0e1526]/85 border border-white/[0.08] p-1 rounded-full backdrop-blur-xl shadow-inner shrink-0">
               {navItems.map((item) => (
                 <a
                   key={item.href}
@@ -146,29 +161,35 @@ export const Navbar: React.FC<NavbarProps> = ({
                     e.preventDefault();
                     handleNavClick(item.href);
                   }}
-                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.08] transition-all"
+                  className="whitespace-nowrap px-2.5 xl:px-3.5 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold text-slate-300 hover:text-amber-300 hover:bg-white/[0.08] transition-all duration-200 cursor-pointer"
                 >
                   {item.label}
                 </a>
               ))}
             </div>
 
-            {/* Desktop Actions */}
-            <div className="hidden sm:flex items-center space-x-3">
+            {/* Desktop Action Buttons: Cân đối, chuẩn tỉ lệ */}
+            <div className="hidden sm:flex items-center gap-2 xl:gap-2.5 shrink-0">
+              {/* Nút Hotline Tinh Tế */}
               <a
                 href={`tel:${config.hotline1.replace(/[^0-9]/g, '')}`}
                 id="btn-call-hotline"
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] transition-all"
+                className="inline-flex items-center gap-2 h-10 px-3 xl:px-3.5 rounded-full bg-[#0e1526]/90 hover:bg-[#141e33] border border-white/[0.1] hover:border-amber-400/40 text-slate-200 transition-all text-xs font-bold shadow-sm group whitespace-nowrap"
+                title={`Gọi hotline ${config.hotline1}`}
               >
-                <Phone className="w-3.5 h-3.5 text-amber-400" />
-                <span>{config.hotline1}</span>
+                <div className="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Phone className="w-3.5 h-3.5" />
+                </div>
+                <span className="tracking-wide font-extrabold text-amber-300/95 font-mono">{config.hotline1}</span>
               </a>
 
+              {/* Nút Đặt Ghế VIP Chuẩn Thương Gia */}
               <button
                 id="btn-nav-booking"
                 onClick={onOpenBooking}
-                className="px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 shadow-md shadow-amber-500/20 hover:shadow-amber-500/30 transition-all flex items-center gap-1.5 cursor-pointer transform hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2 h-10 px-4 xl:px-5 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm tracking-wide shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 transition-all duration-200 whitespace-nowrap border border-amber-300/40 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
               >
+                <Sparkles className="w-3.5 h-3.5 fill-slate-950" />
                 <span>Đặt Ghế VIP</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
@@ -179,27 +200,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 id="btn-nav-booking-mobile-quick"
                 onClick={onOpenBooking}
-                className="px-3 py-1.5 rounded-lg font-bold text-xs text-slate-950 bg-amber-400 hover:bg-amber-300 flex items-center gap-1 shadow-sm"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full font-black text-xs text-slate-950 bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 shadow-md shadow-amber-500/20 cursor-pointer"
               >
-                <Phone className="w-3 h-3" />
-                <span>Đặt vé</span>
+                <Sparkles className="w-3 h-3 fill-slate-950" />
+                <span>Đặt Vé</span>
               </button>
 
               <button
                 id="btn-mobile-menu-toggle"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08] focus:outline-none"
+                className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.08] focus:outline-none cursor-pointer border border-white/[0.06]"
                 aria-label="Toggle Menu"
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
+
           </div>
         </div>
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#0e1422] border-b border-white/[0.08] px-4 pt-4 pb-6 space-y-3 mt-2 shadow-2xl animate-in slide-in-from-top-2 duration-200">
+          <div className="lg:hidden bg-[#0c1220]/95 backdrop-blur-2xl border-t border-white/[0.08] px-4 pt-3 pb-6 space-y-3 shadow-2xl animate-in slide-in-from-top-2 duration-200">
             <div className="grid grid-cols-2 gap-2">
               {navItems.map((item) => (
                 <a
@@ -209,7 +231,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     e.preventDefault();
                     handleNavClick(item.href);
                   }}
-                  className="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/[0.06] hover:text-amber-400 transition-colors"
+                  className="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/[0.08] hover:text-amber-400 transition-colors bg-white/[0.02] border border-white/[0.05]"
                 >
                   {item.label}
                 </a>
@@ -223,15 +245,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   onOpenBooking();
                 }}
-                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 cursor-pointer"
+                className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/25 cursor-pointer"
               >
                 <Bus className="w-4 h-4" />
-                <span>Đặt Ghế VIP Nhanh (Giữ Chỗ)</span>
+                <span>Đặt Ghế VIP (Giữ Chỗ Trực Tuyến)</span>
               </button>
 
               <a
                 href={`tel:${config.hotline1.replace(/[^0-9]/g, '')}`}
-                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-amber-500/15 text-amber-400 font-bold text-xs border border-amber-500/30"
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-white/[0.04] text-amber-400 font-bold text-xs border border-amber-400/20"
               >
                 <Phone className="w-4 h-4 text-amber-400" />
                 <span>Hotline: {config.hotline1} {config.hotline2 && `• ${config.hotline2}`}</span>
@@ -243,7 +265,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   onNavigateToAdmin();
                 }}
-                className="flex items-center justify-center gap-2 w-full py-2 rounded-xl bg-white/[0.04] text-slate-400 hover:text-white font-medium text-xs border border-white/[0.06]"
+                className="flex items-center justify-center gap-2 w-full py-2 rounded-xl bg-white/[0.03] text-slate-400 hover:text-white font-medium text-xs border border-white/[0.05] cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5 text-amber-400" />
                 <span>Bảng điều khiển Quản trị (Admin)</span>

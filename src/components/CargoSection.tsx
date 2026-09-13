@@ -1,33 +1,23 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Package, Clock, ShieldCheck, Truck, Phone, ArrowRight, CheckCircle2, MapPin, AlertCircle } from 'lucide-react';
 import { configService } from '../services/configService';
+import { landingContentService } from '../services/landingContentService';
+import { LandingCargoRate } from '../types';
 
 export const CargoSection: React.FC = () => {
-  const config = configService.getConfig();
+  const [config, setConfig] = useState(configService.getConfig());
+  const [cargoRates, setCargoRates] = useState<LandingCargoRate[]>(
+    landingContentService.getContent().cargoRates
+  );
 
-  const cargoRates = [
-    {
-      type: 'Tài liệu, Giấy tờ, Hồ sơ hỏa tốc',
-      time: 'Giao trong 3 - 4 tiếng',
-      price: 'Từ 50.000đ',
-      desc: 'Bảo quản chống thấm nước, phong bì niêm phong giao tận tay người nhận.',
-      highlight: 'Hỏa Tốc',
-    },
-    {
-      type: 'Bưu phẩm, Quà biếu, Hàng nhẹ (< 10kg)',
-      time: 'Nhận ngay trong ngày',
-      price: 'Từ 80.000đ - 100.000đ',
-      desc: 'Quần áo, mỹ phẩm, quà quê, thuốc men gửi xe đưa đón tận nơi chu đáo.',
-      highlight: 'Phổ Biến Nhất',
-    },
-    {
-      type: 'Nông sản, Đặc sản, Hàng nặng / cồng kềnh',
-      time: 'Sắp xếp khoang riêng sạch sẽ',
-      price: 'Từ 120.000đ - 250.000đ',
-      desc: 'Cà phê, tiêu hạt, trái cây Tây Nguyên, hải sản Bình Định đóng thùng xốp bảo quản mát.',
-      highlight: 'Bảo Đảm 100%',
-    },
-  ];
+  useEffect(() => {
+    const unsub1 = configService.subscribe((updated) => setConfig(updated));
+    const unsub2 = landingContentService.subscribe((updated) => setCargoRates(updated.cargoRates));
+    return () => {
+      unsub1();
+      unsub2();
+    };
+  }, []);
 
   return (
     <section id="cargo" className="py-20 lg:py-24 bg-[#080c15] text-white border-b border-white/[0.08] relative">

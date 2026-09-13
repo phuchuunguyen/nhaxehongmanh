@@ -18,17 +18,29 @@ import { QuickBookingModal } from './components/QuickBookingModal';
 import { FloatingActions } from './components/FloatingActions';
 import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminDashboard } from './components/admin/AdminDashboard';
-import { BookingSearchQuery, RouteSchedule, AdminUser } from './types';
+import { BookingSearchQuery, RouteSchedule, AdminUser, LandingContent } from './types';
+import { landingContentService } from './services/landingContentService';
 
 export default function App() {
   // Navigation state: 'landing' | 'admin-login' | 'admin-dashboard'
   const [currentView, setCurrentView] = useState<'landing' | 'admin-login' | 'admin-dashboard'>('landing');
   const [currentUser, setCurrentUser] = useState<AdminUser | null>(null);
 
+  // Landing page content state
+  const [landingContent, setLandingContent] = useState<LandingContent>(landingContentService.getContent());
+
   // Booking modal state
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [activeSearchQuery, setActiveSearchQuery] = useState<BookingSearchQuery | null>(null);
   const [activeRoute, setActiveRoute] = useState<RouteSchedule | null>(null);
+
+  // Lắng nghe cập nhật từ Landing Content Service
+  useEffect(() => {
+    const unsub = landingContentService.subscribe((updated) => {
+      setLandingContent(updated);
+    });
+    return () => unsub();
+  }, []);
 
   // Khôi phục phiên đăng nhập Admin nếu có trong localStorage
   useEffect(() => {
@@ -152,39 +164,47 @@ export default function App() {
 
       {/* Main Sections */}
       <main className="flex-grow">
-        {/* 1. Hero Section với banner lớn và form đặt vé mô phỏng */}
-        <HeroSection
-          onSearch={handleSearchBooking}
-          onQuickCall={handleQuickCall}
-        />
+        {/* 1. Hero Section với banner lớn và form đặt vé */}
+        {landingContent.visibility.hero && (
+          <HeroSection
+            onSearch={handleSearchBooking}
+            onQuickCall={handleQuickCall}
+          />
+        )}
 
         {/* 2. Lịch trình xuất bến & Sơ đồ điểm dừng Quốc Lộ 19 */}
-        <ScheduleSection onSelectRoute={handleSelectRoute} />
+        {landingContent.visibility.schedule && (
+          <ScheduleSection onSelectRoute={handleSelectRoute} />
+        )}
 
         {/* 3. Dịch vụ gửi hàng & chuyển phát hỏa tốc QL19 */}
-        <CargoSection />
+        {landingContent.visibility.cargo && <CargoSection />}
 
         {/* 4. Tiện ích 5 sao & Hạng xe Limousine VIP 81H-037.61 */}
-        <FeaturesSection />
+        {landingContent.visibility.features && <FeaturesSection />}
 
         {/* 5. Google Maps & Vị trí bến bãi, chỉ đường */}
-        <GoogleMapsSection />
+        {landingContent.visibility.maps && <GoogleMapsSection />}
 
         {/* 6. Thư viện hình ảnh thực tế tự động đồng bộ từ Database */}
-        <Gallery onNavigateToAdmin={handleNavigateToAdmin} />
+        {landingContent.visibility.gallery && (
+          <Gallery onNavigateToAdmin={handleNavigateToAdmin} />
+        )}
 
-        {/* 5. Giới thiệu: Uy tín, kinh nghiệm 10+ năm và cam kết */}
-        <AboutSection />
+        {/* 7. Giới thiệu: Uy tín, kinh nghiệm 10+ năm và cam kết */}
+        {landingContent.visibility.about && <AboutSection />}
 
-        {/* 6. Đánh giá từ hành khách thực tế */}
-        <TestimonialsSection />
+        {/* 8. Đánh giá từ hành khách thực tế */}
+        {landingContent.visibility.testimonials && <TestimonialsSection />}
       </main>
 
       {/* Footer chi tiết */}
       <Footer onNavigateToAdmin={handleNavigateToAdmin} />
 
       {/* Nút Gọi Hotline & Zalo Nổi */}
-      <FloatingActions onOpenBooking={() => setIsBookingModalOpen(true)} />
+      {landingContent.visibility.floatingActions && (
+        <FloatingActions onOpenBooking={() => setIsBookingModalOpen(true)} />
+      )}
 
       {/* Modal Đặt Vé Nhanh & Chọn Phòng/Ghế */}
       <QuickBookingModal

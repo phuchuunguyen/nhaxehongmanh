@@ -31,8 +31,13 @@ import { AdminRoutesTab } from './AdminRoutesTab';
 import { AdminStopsTab } from './AdminStopsTab';
 import { AdminSettingsTab } from './AdminSettingsTab';
 import { AdminBookingsTab } from './AdminBookingsTab';
+import { AdminLandingPageTab } from './AdminLandingPageTab';
+import { AdminSeoAuditor } from './AdminSeoAuditor';
+import { AdminSeoAlertBar } from './AdminSeoAlertBar';
 import { bookingService } from '../../services/bookingService';
-import { Ticket } from 'lucide-react';
+import { configService } from '../../services/configService';
+import { seoAuditService } from '../../services/seoAuditService';
+import { Ticket, Layers, Globe } from 'lucide-react';
 
 interface AdminDashboardProps {
   user: AdminUser;
@@ -49,12 +54,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<ImageCategory>('all');
-  const [activeTab, setActiveTab] = useState<'bookings' | 'routes' | 'stops' | 'settings' | 'gallery' | 'database'>('bookings');
+  const [activeTab, setActiveTab] = useState<'bookings' | 'landing-page' | 'routes' | 'stops' | 'settings' | 'seo' | 'gallery' | 'database'>('bookings');
   const [pendingBookingsCount, setPendingBookingsCount] = useState(0);
+  const [seoErrorsCount, setSeoErrorsCount] = useState(() => seoAuditService.runAudit().errorCount);
+  const [seoWarningsCount, setSeoWarningsCount] = useState(() => seoAuditService.runAudit().warningCount);
 
   useEffect(() => {
     const unsub = bookingService.subscribe((list) => {
       setPendingBookingsCount(list.filter((b) => b.status === 'pending').length);
+    });
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    const unsub = configService.subscribe(() => {
+      const report = seoAuditService.runAudit();
+      setSeoErrorsCount(report.errorCount);
+      setSeoWarningsCount(report.warningCount);
     });
     return () => unsub();
   }, []);
@@ -385,8 +401,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </header>
 
       {/* Main Content Dashboard */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         
+        {/* Thanh Cảnh Báo & Kiểm Tra SEO Tự Động */}
+        <AdminSeoAlertBar onOpenSeoTab={() => setActiveTab('seo')} />
+
         {/* Navigation Tabs */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between border-b border-slate-800 pb-4 gap-4">
           <div className="flex flex-wrap gap-2">
@@ -406,6 +425,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {pendingBookingsCount}
                 </span>
               )}
+            </button>
+
+            <button
+              id="admin-tab-landing-page"
+              onClick={() => setActiveTab('landing-page')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                activeTab === 'landing-page'
+                  ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 font-black'
+                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+              }`}
+            >
+              <Layers className="w-4 h-4 text-amber-500" />
+              <span>Nội Dung Landing Page</span>
             </button>
 
             <button
@@ -445,6 +477,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             >
               <Settings className="w-4 h-4" />
               <span>Cài Đặt Toàn Diện</span>
+            </button>
+
+            <button
+              id="admin-tab-seo"
+              onClick={() => setActiveTab('seo')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                activeTab === 'seo'
+                  ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 font-black'
+                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+              }`}
+            >
+              <Globe className="w-4 h-4" />
+              <span>Kiểm Tra SEO & Meta</span>
+              {seoErrorsCount > 0 ? (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-rose-500 text-white animate-pulse">
+                  {seoErrorsCount} lỗi
+                </span>
+              ) : seoWarningsCount > 0 ? (
+                <span className="w-2 h-2 rounded-full bg-amber-400" />
+              ) : (
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              )}
             </button>
 
             <button
@@ -492,6 +546,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {/* TAB NỘI DUNG ĐƠN ĐẶT VÉ & TELEGRAM */}
         {activeTab === 'bookings' && <AdminBookingsTab />}
 
+        {/* TAB QUẢN TRỊ NỘI DUNG & GIAO DIỆN LANDING PAGE */}
+        {activeTab === 'landing-page' && <AdminLandingPageTab />}
+
         {/* TAB NỘI DUNG TUYẾN XE */}
         {activeTab === 'routes' && <AdminRoutesTab />}
 
@@ -500,6 +557,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {/* TAB NỘI DUNG CÀI ĐẶT TOÀN DIỆN */}
         {activeTab === 'settings' && <AdminSettingsTab />}
+
+        {/* TAB KIỂM TRA SEO & META TAGS */}
+        {activeTab === 'seo' && (
+          <AdminSeoAuditor onNavigateToSettings={() => setActiveTab('settings')} />
+        )}
 
         {/* Thông báo Thành công / Thất bại */}
         {successMessage && (
