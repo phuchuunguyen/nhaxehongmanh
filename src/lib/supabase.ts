@@ -42,9 +42,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { GalleryImage, BookingRecord, BookingStatus } from '../types';
 
-// Lấy thông tin cấu hình từ biến môi trường Vite (hoặc URL mặc định dự án)
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://ltxjkvtoxgijwzhjheiu.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+// Cấu hình Supabase Cloud chính thức (Đồng bộ đa thiết bị: PC, iPhone, Android)
+const DEFAULT_SUPABASE_URL = 'https://ltxjkvtoxgijwzhjheiu.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0eGprdnRveGdpand6aGpoZWl1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkyOTU3NDEsImV4cCI6MjEwNDg3MTc0MX0.cXy1V5Vw_V9aJIaLhnH0TWiSS5X7ztjyoObKlWyMLMc';
+
+// Lấy thông tin cấu hình từ biến môi trường Vite hoặc dùng trực tiếp cấu hình Cloud mặc định
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
 
 // Kiểm tra xem Supabase đã được cấu hình đầy đủ chưa
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
