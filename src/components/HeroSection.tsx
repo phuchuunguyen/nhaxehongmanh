@@ -169,6 +169,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     setDragStartPos(null);
   };
 
+  const currentIndex = showcaseList.findIndex((item) => item.id === activeTabId);
+  const currentSlideIndex = currentIndex >= 0 ? currentIndex : 0;
   const currentShowcase = showcaseList.find((item) => item.id === activeTabId) || showcaseList[0];
   const experienceTitle = landingContent.hero.experienceTitle || `Trải nghiệm thực tế xe ${config.licensePlate}`;
   const vehicleStats = (landingContent.hero.vehicleStats && landingContent.hero.vehicleStats.length > 0)
@@ -268,20 +270,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           
           {/* Cột Trái (7 Cột): Showcase Trực Quan Dàn Xe VIP Hồng Mạnh */}
-          <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl bg-[#111726]/80 border border-white/[0.08] p-5 sm:p-7 shadow-2xl backdrop-blur-xl relative overflow-hidden group">
+          <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl bg-[#111726]/85 border border-white/[0.1] p-4 sm:p-7 shadow-2xl backdrop-blur-xl relative overflow-hidden group">
             
-            {/* Thanh Tab Chuyển Góc Nhìn Trực Quan */}
-            <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
+            {/* 1. Header trên Máy Tính (sm:flex) */}
+            <div className="hidden sm:flex items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400" />
+                </span>
+                <span className="text-xs font-black uppercase tracking-wider text-slate-200">
                   {experienceTitle}
                 </span>
               </div>
 
               <div
                 ref={tabContainerRef}
-                className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/[0.06] overflow-x-auto max-w-[60%] sm:max-w-none scroll-smooth"
+                className="flex items-center gap-1.5 bg-black/40 p-1.5 rounded-2xl border border-white/[0.08] backdrop-blur-md"
               >
                 {showcaseList.map((item) => (
                   <button
@@ -289,10 +294,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     data-tab-id={item.id}
                     type="button"
                     onClick={() => setActiveTabId(item.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap ${
                       activeTabId === item.id
-                        ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/25'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                     }`}
                   >
                     {item.tabLabel}
@@ -301,7 +306,43 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
             </div>
 
-            {/* Khung Ảnh Lớn Tương Tác - Hỗ Trợ Vuốt Chạm / Kéo Trượt Qua Slide Khác Bằng Tay */}
+            {/* 2. Header & Segmented Bar Độc Quyền Trên Điện Thoại (sm:hidden - Cực Kỳ Gọn Gàng & Chuyên Nghiệp) */}
+            <div className="sm:hidden space-y-2.5 pb-3 border-b border-white/[0.08]">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" />
+                  </span>
+                  <span className="text-[11px] font-black uppercase tracking-wide text-white">
+                    Trải Nghiệm Xe {config.licensePlate}
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-400/10 text-amber-400 border border-amber-400/20">
+                  {currentSlideIndex + 1} / {showcaseList.length}
+                </span>
+              </div>
+
+              {/* Segmented Control 4 Cột Vừa Khít Mọi Màn Hình - Không Bao Giờ Bị Tràn Hoặc Cắt Chữ */}
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/50 border border-white/[0.08] backdrop-blur-md">
+                {showcaseList.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTabId(item.id)}
+                    className={`py-1.5 px-0.5 text-center rounded-lg text-[11px] font-bold transition-all duration-200 cursor-pointer ${
+                      activeTabId === item.id
+                        ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <span className="truncate block leading-tight">{item.tabLabel}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 3. Khung Ảnh Lớn Trải Nghiệm - Tỷ Lệ Chuẩn Cinema & Hiệu Ứng Phủ Mờ Sang Trọng */}
             <div
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
@@ -310,7 +351,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onMouseMove={onMouseMove}
               onMouseUp={onMouseUp}
               onMouseLeave={onMouseUp}
-              className="relative aspect-[16/10] my-4 rounded-2xl overflow-hidden bg-black/50 border border-white/[0.06] select-none touch-pan-y cursor-grab active:cursor-grabbing group/slider"
+              className="relative aspect-[4/3] sm:aspect-[16/10] my-3 sm:my-4 rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-950 border border-white/[0.1] shadow-2xl select-none touch-pan-y cursor-grab active:cursor-grabbing group/slider ring-1 ring-white/10 hover:ring-amber-400/30 transition-all duration-300"
             >
               <img
                 key={currentShowcase?.id}
@@ -323,81 +364,98 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     target.src = '/images/xe-hong-manh-duoi-81H03761.svg';
                   }
                 }}
-                className="w-full h-full object-cover transition-all duration-300 animate-in fade-in zoom-in-95 group-hover:scale-102 pointer-events-none"
+                className="w-full h-full object-cover transition-all duration-500 animate-in fade-in zoom-in-95 group-hover:scale-103 pointer-events-none"
               />
 
-              {/* Nút Chuyển Ảnh Trái (Vuốt hoặc Bấm) */}
+              {/* Thanh Tiến Trình Dạng Stories Sang Trọng Ở Đỉnh Ảnh */}
+              <div className="absolute top-2.5 sm:top-3.5 inset-x-3 sm:inset-x-5 flex items-center gap-1.5 z-20 pointer-events-none">
+                {showcaseList.map((item, idx) => (
+                  <div
+                    key={item.id || idx}
+                    className="h-1 flex-1 rounded-full bg-white/20 backdrop-blur-md overflow-hidden"
+                  >
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        item.id === activeTabId
+                          ? 'w-full bg-gradient-to-r from-amber-300 to-amber-500 shadow-sm'
+                          : idx < currentSlideIndex
+                          ? 'w-full bg-white/40'
+                          : 'w-0'
+                      }`}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Nút Chuyển Ảnh Trái (Kính Mờ Tinh Tế) */}
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   handlePrevSlide();
                 }}
-                aria-label="Xem ảnh trước"
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/65 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition-all opacity-85 hover:opacity-100 active:scale-90 shadow-xl cursor-pointer z-10"
+                aria-label="Xem góc nhìn trước"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/75 text-white/90 hover:text-white flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all duration-200 active:scale-90 hover:scale-105 shadow-2xl cursor-pointer z-20"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
 
-              {/* Nút Chuyển Ảnh Phải (Vuốt hoặc Bấm) */}
+              {/* Nút Chuyển Ảnh Phải (Kính Mờ Tinh Tế) */}
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleNextSlide();
                 }}
-                aria-label="Xem ảnh tiếp theo"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/65 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition-all opacity-85 hover:opacity-100 active:scale-90 shadow-xl cursor-pointer z-10"
+                aria-label="Xem góc nhìn kế tiếp"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/75 text-white/90 hover:text-white flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all duration-200 active:scale-90 hover:scale-105 shadow-2xl cursor-pointer z-20"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
 
-              {/* Chỉ báo slide dạng chấm trên điện thoại */}
-              <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 sm:hidden z-10">
-                {showcaseList.map((item, idx) => (
-                  <span
-                    key={item.id || idx}
-                    className={`h-1.5 rounded-full transition-all ${
-                      item.id === activeTabId ? 'w-4 bg-amber-400' : 'w-1.5 bg-white/40'
-                    }`}
-                  />
-                ))}
-              </div>
-
-              {/* Tag chú thích góc dưới */}
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between p-3 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/[0.1] z-10">
-                <div>
-                  <div className="text-xs font-extrabold text-white">
-                    {currentShowcase?.title}
+              {/* Khối Chú Thích Tự Nhiên Dạng Gradient (Không Che Mất Chi Tiết Xe) */}
+              <div className="absolute inset-x-0 bottom-0 pt-20 pb-3 px-3.5 sm:pb-4 sm:px-5 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-transparent flex items-end justify-between gap-3 pointer-events-none z-20">
+                <div className="space-y-1 max-w-[80%]">
+                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/30 text-amber-300 text-[10px] font-black uppercase tracking-wider backdrop-blur-md">
+                    <Sparkles className="w-3 h-3 text-amber-400" />
+                    <span>{currentShowcase?.tag}</span>
                   </div>
-                  <div className="text-[11px] text-amber-400 font-medium">
-                    {currentShowcase?.tag}
+                  <div className="text-xs sm:text-base font-black text-white drop-shadow-md line-clamp-1 sm:line-clamp-none">
+                    {currentShowcase?.title}
                   </div>
                 </div>
 
-                <span className="text-[11px] px-2.5 py-1 rounded-lg bg-white/[0.08] text-slate-300 border border-white/[0.1] hidden sm:inline-flex items-center gap-1">
-                  <Eye className="w-3 h-3 text-amber-400" /> Ảnh chụp thực tế
-                </span>
+                <div className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/[0.08] border border-white/[0.15] text-slate-200 text-[11px] font-semibold backdrop-blur-md">
+                  <Eye className="w-3 h-3 text-amber-400" />
+                  <span className="hidden sm:inline">Ảnh thực tế</span>
+                  <span className="sm:hidden font-mono font-bold text-amber-300">{currentSlideIndex + 1}/{showcaseList.length}</span>
+                </div>
               </div>
             </div>
 
-            {/* Thông số & Tuyến chính dưới ảnh */}
+            {/* Hướng Dẫn Vuốt Nhẹ Trên Điện Thoại */}
+            <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400/90 font-medium sm:hidden mb-2">
+              <span>👆 Vuốt ngang để đổi góc nhìn</span>
+            </div>
+
+            {/* 4. Khối Thông Số Kỹ Thuật Đẳng Cấp Ở Đáy */}
             {vehicleStats.length > 0 && (
               <div
-                className={`grid gap-3 pt-3 border-t border-white/[0.08] text-center ${
-                  vehicleStats.length === 1
-                    ? 'grid-cols-1'
-                    : vehicleStats.length === 2
+                className={`grid gap-2.5 pt-3 border-t border-white/[0.08] ${
+                  vehicleStats.length === 2
                     ? 'grid-cols-2'
-                    : vehicleStats.length === 4
-                    ? 'grid-cols-2 sm:grid-cols-4'
-                    : 'grid-cols-3'
+                    : vehicleStats.length === 3
+                    ? 'grid-cols-3'
+                    : 'grid-cols-2 sm:grid-cols-4'
                 }`}
               >
                 {vehicleStats.map((stat, idx) => (
-                  <div key={idx} className="p-2 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-[11px] text-slate-400">{stat.label}</div>
-                    <div className={`text-xs font-bold mt-0.5 ${stat.highlight ? 'text-amber-400' : 'text-white'}`}>
+                  <div
+                    key={idx}
+                    className="p-2.5 sm:p-3 rounded-2xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.06] hover:border-amber-400/30 transition-all flex flex-col justify-center"
+                  >
+                    <div className="text-[10px] sm:text-[11px] text-slate-400 font-medium">{stat.label}</div>
+                    <div className={`text-xs sm:text-sm font-black mt-0.5 truncate ${stat.highlight ? 'text-amber-400' : 'text-white'}`}>
                       {stat.value}
                     </div>
                   </div>
