@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { BookingSearchQuery, LandingContent } from '../types';
 import { configService } from '../services/configService';
 import { landingContentService } from '../services/landingContentService';
@@ -14,7 +14,9 @@ import {
   Navigation, 
   Eye,
   CheckCircle2,
-  Users
+  Users,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 
 interface HeroSectionProps {
@@ -85,6 +87,87 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       setActiveTabId(showcaseList[0].id);
     }
   }, [showcaseList, activeTabId]);
+
+  const tabContainerRef = useRef<HTMLDivElement>(null);
+  const [touchStartPos, setTouchStartPos] = useState<{ x: number; y: number } | null>(null);
+  const [touchDeltaX, setTouchDeltaX] = useState<number>(0);
+  const [dragStartPos, setDragStartPos] = useState<number | null>(null);
+  const [isMouseDragging, setIsMouseDragging] = useState(false);
+
+  const handleNextSlide = () => {
+    const currentIndex = showcaseList.findIndex((item) => item.id === activeTabId);
+    if (currentIndex === -1) return;
+    const nextIndex = (currentIndex + 1) % showcaseList.length;
+    setActiveTabId(showcaseList[nextIndex].id);
+  };
+
+  const handlePrevSlide = () => {
+    const currentIndex = showcaseList.findIndex((item) => item.id === activeTabId);
+    if (currentIndex === -1) return;
+    const prevIndex = (currentIndex - 1 + showcaseList.length) % showcaseList.length;
+    setActiveTabId(showcaseList[prevIndex].id);
+  };
+
+  // Tự động cuộn tab đang chọn vào giữa trên thanh tab khi chuyển slide
+  useEffect(() => {
+    const activeBtn = tabContainerRef.current?.querySelector(`[data-tab-id="${activeTabId}"]`) as HTMLElement;
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }, [activeTabId]);
+
+  // Cảm ứng vuốt chạm trên điện thoại (Touch Events)
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchStartPos({ x: e.touches[0].clientX, y: e.touches[0].clientY });
+    setTouchDeltaX(0);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    if (!touchStartPos) return;
+    const currentX = e.touches[0].clientX;
+    const currentY = e.touches[0].clientY;
+    const diffX = currentX - touchStartPos.x;
+    const diffY = currentY - touchStartPos.y;
+    // Nhận diện chuyển động ngang để không cản trở cuộn trang dọc
+    if (Math.abs(diffX) > Math.abs(diffY)) {
+      setTouchDeltaX(diffX);
+    }
+  };
+
+  const onTouchEnd = () => {
+    if (touchDeltaX < -40) {
+      handleNextSlide(); // Vuốt sang trái -> Chuyển slide tiếp theo
+    } else if (touchDeltaX > 40) {
+      handlePrevSlide(); // Vuốt sang phải -> Chuyển slide trước đó
+    }
+    setTouchStartPos(null);
+    setTouchDeltaX(0);
+  };
+
+  // Kéo thả bằng chuột trên máy tính (Mouse Drag Events)
+  const onMouseDown = (e: React.MouseEvent) => {
+    setDragStartPos(e.clientX);
+    setIsMouseDragging(true);
+  };
+
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (!isMouseDragging || dragStartPos === null) return;
+    const diffX = e.clientX - dragStartPos;
+    if (diffX < -50) {
+      handleNextSlide();
+      setIsMouseDragging(false);
+      setDragStartPos(null);
+    } else if (diffX > 50) {
+      handlePrevSlide();
+      setIsMouseDragging(false);
+      setDragStartPos(null);
+    }
+  };
+
+  const onMouseUp = () => {
+    setIsMouseDragging(false);
+    setDragStartPos(null);
+  };
 
   const currentShowcase = showcaseList.find((item) => item.id === activeTabId) || showcaseList[0];
   const experienceTitle = landingContent.hero.experienceTitle || `Trải nghiệm thực tế xe ${config.licensePlate}`;
@@ -196,10 +279,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/[0.06] overflow-x-auto max-w-[60%] sm:max-w-none">
+              <div
+                ref={tabContainerRef}
+                className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/[0.06] overflow-x-auto max-w-[60%] sm:max-w-none scroll-smooth"
+              >
                 {showcaseList.map((item) => (
                   <button
                     key={item.id}
+                    data-tab-id={item.id}
                     type="button"
                     onClick={() => setActiveTabId(item.id)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
@@ -214,9 +301,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
             </div>
 
-            {/* Khung Ảnh Lớn Tương Tác */}
-            <div className="relative aspect-[16/10] my-4 rounded-2xl overflow-hidden bg-black/50 border border-white/[0.06]">
+            {/* Khung Ảnh Lớn Tương Tác - Hỗ Trợ Vuốt Chạm / Kéo Trượt Qua Slide Khác Bằng Tay */}
+            <div
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
+              onMouseDown={onMouseDown}
+              onMouseMove={onMouseMove}
+              onMouseUp={onMouseUp}
+              onMouseLeave={onMouseUp}
+              className="relative aspect-[16/10] my-4 rounded-2xl overflow-hidden bg-black/50 border border-white/[0.06] select-none touch-pan-y cursor-grab active:cursor-grabbing group/slider"
+            >
               <img
+                key={currentShowcase?.id}
                 src={currentShowcase?.url || '/images/xe-hong-manh-dau-81H03761.svg'}
                 alt={currentShowcase?.title || 'Ảnh xe Hồng Mạnh'}
                 referrerPolicy="no-referrer"
@@ -226,11 +323,49 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     target.src = '/images/xe-hong-manh-duoi-81H03761.svg';
                   }
                 }}
-                className="w-full h-full object-cover transition-all duration-500 group-hover:scale-102"
+                className="w-full h-full object-cover transition-all duration-300 animate-in fade-in zoom-in-95 group-hover:scale-102 pointer-events-none"
               />
 
+              {/* Nút Chuyển Ảnh Trái (Vuốt hoặc Bấm) */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePrevSlide();
+                }}
+                aria-label="Xem ảnh trước"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/65 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition-all opacity-85 hover:opacity-100 active:scale-90 shadow-xl cursor-pointer z-10"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+
+              {/* Nút Chuyển Ảnh Phải (Vuốt hoặc Bấm) */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleNextSlide();
+                }}
+                aria-label="Xem ảnh tiếp theo"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/65 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition-all opacity-85 hover:opacity-100 active:scale-90 shadow-xl cursor-pointer z-10"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+
+              {/* Chỉ báo slide dạng chấm trên điện thoại */}
+              <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 sm:hidden z-10">
+                {showcaseList.map((item, idx) => (
+                  <span
+                    key={item.id || idx}
+                    className={`h-1.5 rounded-full transition-all ${
+                      item.id === activeTabId ? 'w-4 bg-amber-400' : 'w-1.5 bg-white/40'
+                    }`}
+                  />
+                ))}
+              </div>
+
               {/* Tag chú thích góc dưới */}
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between p-3 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/[0.1]">
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between p-3 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/[0.1] z-10">
                 <div>
                   <div className="text-xs font-extrabold text-white">
                     {currentShowcase?.title}
