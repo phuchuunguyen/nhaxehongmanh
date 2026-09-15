@@ -42,8 +42,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { GalleryImage, BookingRecord, BookingStatus } from '../types';
 
-// Lấy thông tin cấu hình từ biến môi trường Vite
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+// Lấy thông tin cấu hình từ biến môi trường Vite (hoặc URL mặc định dự án)
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://ltxjkvtoxgijwzhjheiu.supabase.co';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
 // Kiểm tra xem Supabase đã được cấu hình đầy đủ chưa

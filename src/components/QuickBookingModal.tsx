@@ -331,8 +331,8 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                   </div>
                 )}
                 <div className="flex justify-between items-center pt-2.5 border-t border-white/[0.08] text-sm">
-                  <span className="text-slate-300 font-medium">Tổng tiền vé niêm yết:</span>
-                  <span className="font-black text-amber-400 text-base">{totalPrice.toLocaleString('vi-VN')} đ</span>
+                  <span className="text-slate-300 font-medium">Giá vé chuyến:</span>
+                  <span className="font-bold text-amber-400 text-sm">Linh hoạt theo điểm đón trả</span>
                 </div>
               </div>
 
@@ -359,7 +359,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                       src={
                         config.qrType === 'custom' && config.customQrUrl
                           ? config.customQrUrl
-                          : `https://img.vietqr.io/image/${config.bankId || 'MB'}-${config.bankAccountNumber || '0981524444'}-compact2.png?amount=${totalPrice}&addInfo=${encodeURIComponent(bookingCode + ' ' + (customerPhone ? customerPhone.replace(/[^0-9]/g, '') : ''))}&accountName=${encodeURIComponent(config.bankAccountName || 'NHA XE HONG MANH')}`
+                          : `https://img.vietqr.io/image/${config.bankId || 'MB'}-${config.bankAccountNumber || '0981524444'}-compact2.png?addInfo=${encodeURIComponent(bookingCode + ' ' + (customerPhone ? customerPhone.replace(/[^0-9]/g, '') : ''))}&accountName=${encodeURIComponent(config.bankAccountName || 'NHA XE HONG MANH')}`
                       }
                       alt="Mã QR thanh toán vé xe Hồng Mạnh"
                       className="w-full h-full object-contain"
@@ -419,7 +419,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                 </div>
 
                 <p className="text-[10px] text-slate-400 italic text-center sm:text-left">
-                  * Mở ứng dụng ngân hàng quét mã để chuyển khoản chính xác số tiền {totalPrice.toLocaleString('vi-VN')} đ.
+                  * Quét mã chuyển khoản nhanh theo thỏa thuận với nhà xe khi nhận vé.
                 </p>
               </div>
 
@@ -646,9 +646,9 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
               {/* Tạm tính & Nút Đặt */}
               <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-3">
                 <div>
-                  <span className="text-xs text-slate-400 block">Tạm tính ({selectedSeats.length} vé):</span>
-                  <span className="text-xl font-black text-amber-400">
-                    {totalPrice.toLocaleString('vi-VN')} đ
+                  <span className="text-xs text-slate-400 block">Số lượng vé ({selectedSeats.length} ghế):</span>
+                  <span className="text-sm sm:text-base font-black text-amber-400">
+                    Giá linh hoạt theo chặng
                   </span>
                 </div>
 

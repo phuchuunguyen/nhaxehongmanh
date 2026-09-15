@@ -302,10 +302,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider block">
-                    160.000 đ/vé
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30 uppercase tracking-wider block">
+                    Giá linh hoạt
                   </span>
-                  <span className="text-[10px] text-slate-400 mt-0.5 block">Đúng giá niêm yết</span>
+                  <span className="text-[10px] text-slate-400 mt-0.5 block">Theo chặng đón trả</span>
                 </div>
               </div>
 
@@ -392,20 +392,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       onChange={(e) => setSeatCount(Number(e.target.value))}
                       className="w-full px-3 py-2.5 rounded-xl bg-[#070a14] border border-white/[0.12] text-white text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 cursor-pointer shadow-inner"
                     >
-                      <option value={1}>1 vé (160.000 đ)</option>
-                      <option value={2}>2 vé (320.000 đ)</option>
-                      <option value={3}>3 vé (480.000 đ)</option>
-                      <option value={4}>4 vé (640.000 đ)</option>
+                      <option value={1}>1 vé</option>
+                      <option value={2}>2 vé</option>
+                      <option value={3}>3 vé</option>
+                      <option value={4}>4 vé</option>
                       <option value={9}>Bao nguyên xe VIP</option>
                     </select>
                   </div>
                 </div>
 
-                {/* Tổng tiền dự kiến */}
+                {/* Thông báo giá linh hoạt */}
                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Tạm tính ({seatCount} vé):</span>
-                  <span className="font-extrabold text-amber-400 text-sm sm:text-base font-mono">
-                    {seatCount === 9 ? 'Liên hệ báo giá ưu đãi' : `${(seatCount * 160000).toLocaleString('vi-VN')} đ`}
+                  <span className="text-slate-400">Số lượng ({seatCount} vé):</span>
+                  <span className="font-extrabold text-amber-400 text-xs sm:text-sm">
+                    {seatCount === 9 ? 'Bao nguyên xe (Liên hệ ưu đãi)' : 'Giá linh hoạt theo chặng'}
                   </span>
                 </div>
 

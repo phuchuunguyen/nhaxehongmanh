@@ -168,7 +168,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       { id: 'hl-1', title: 'Hơn 10 Năm Uy Tín', desc: 'Thương hiệu vận tải được bà con Gia Lai và Bình Định trọn niềm tin yêu, thân quen trên từng chuyến đi.' },
       { id: 'hl-2', title: 'An Toàn Chuẩn Mực', desc: 'Đội ngũ bác tài thâm niên, tay lái điềm đạm, xe bảo dưỡng kỹ thuật nghiêm ngặt trước mỗi chuyến xuất bến.' },
       { id: 'hl-3', title: 'Đưa Đón Tận Tình', desc: 'Hỗ trợ đón trả tận nhà, phụ xe nhiệt tình xách hành lý, ân cần hỗ trợ người lớn tuổi và trẻ nhỏ.' },
-      { id: 'hl-4', title: 'Giá Vé Niêm Yết Rõ Ràng', desc: 'Bán đúng giá vé công khai (160.000đ), không phụ thu thất thường, không tăng giá vô lý dịp lễ tết.' },
+      { id: 'hl-4', title: 'Giá Cả Hợp Lý & Minh Bạch', desc: 'Giá vé phải chăng, linh hoạt theo từng chặng đón trả, không phụ thu thất thường, không tăng giá vô lý dịp lễ tết.' },
     ],
   },
   testimonials: [
@@ -199,7 +199,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       route: 'Tuyến Gia Lai ⇄ Bồng Sơn & Phù Mỹ',
       initials: 'LD',
       rating: 5,
-      content: 'Người lớn tuổi như tôi đi xe sợ nhất mùi xe và cảnh nhồi nhét. Đi xe Hồng Mạnh thì yên tâm 100%, ghế da ngả êm ái, phụ xe xách vali tận tay, giá vé 160.000đ rõ ràng niêm yết. Tôi chỉ chọn Hồng Mạnh mỗi lần về quê!',
+      content: 'Người lớn tuổi như tôi đi xe sợ nhất mùi xe và cảnh nhồi nhét. Đi xe Hồng Mạnh thì yên tâm 100%, ghế da ngả êm ái, phụ xe xách vali tận tay, giá vé hợp lý theo từng chặng đón trả. Tôi chỉ chọn Hồng Mạnh mỗi lần về quê!',
       date: 'Tháng 2/2025',
     },
   ],

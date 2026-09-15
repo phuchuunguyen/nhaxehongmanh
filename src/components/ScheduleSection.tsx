@@ -52,7 +52,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({ onSelectRoute 
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
               <Bus className="w-3.5 h-3.5" />
-              <span>Lịch trình & Giá vé niêm yết</span>
+              <span>Lịch trình xuất bến cố định</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">
               Tuyến Xe Cố Định & Giờ Xuất Bến
@@ -212,10 +212,9 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({ onSelectRoute 
               {/* Footer card */}
               <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between gap-3">
                 <div>
-                  <span className="text-[11px] text-slate-400 block">Giá vé niêm yết</span>
-                  <span className="text-2xl font-black text-amber-400 tracking-tight">
-                    {route.price.toLocaleString('vi-VN')}
-                    <span className="text-xs font-normal text-slate-400 ml-1">đ/vé</span>
+                  <span className="text-[11px] text-slate-400 block">Giá vé</span>
+                  <span className="text-sm sm:text-base font-bold text-amber-400">
+                    Linh hoạt theo chặng
                   </span>
                 </div>
 

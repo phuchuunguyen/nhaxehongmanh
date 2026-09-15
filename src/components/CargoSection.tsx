@@ -80,8 +80,8 @@ export const CargoSection: React.FC = () => {
 
               <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] text-slate-400 block">Cước phí ước tính:</span>
-                  <span className="text-xl font-black text-emerald-400">{rate.price}</span>
+                  <span className="text-[11px] text-slate-400 block">Cước phí:</span>
+                  <span className="text-base font-bold text-emerald-400">Linh hoạt theo kiện</span>
                 </div>
                 <a
                   href={`tel:${config.hotline1.replace(/[^0-9]/g, '')}`}
