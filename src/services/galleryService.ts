@@ -9,7 +9,8 @@ import {
   fetchImagesFromSupabase,
   uploadImageToSupabase,
   deleteImageFromSupabase,
-  updateImageInSupabase
+  updateImageInSupabase,
+  addGalleryImageRecord,
 } from '../lib/supabase';
 
 // Dữ liệu hình ảnh chính thức của Nhà Xe Hồng Mạnh (Gia Lai ⇄ Bình Định)
@@ -264,18 +265,38 @@ export const galleryService = {
           });
           if (uploaded) {
             const currentList = await this.getAllImages();
-            const updated = [uploaded, ...currentList];
+            const updated = [uploaded, ...currentList.filter((img) => img.id !== uploaded.id)];
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
             notifyListeners(updated);
             return uploaded;
           }
         } catch (supabaseError) {
-          console.warn('Lỗi upload Supabase, chuyển sang lưu trữ cục bộ:', supabaseError);
+          console.error('Lỗi upload Supabase, chuyển sang lưu trữ cục bộ:', supabaseError);
         }
       }
 
       // Fallback: Tự động nén ảnh và chuyển đổi sang Base64 DataURL tối ưu dung lượng nhỏ để lưu trữ trên trình duyệt
       imageUrl = await compressImageToDataUrl(file);
+    } else if (data.customUrl && data.customUrl.trim()) {
+      if (isSupabaseConfigured) {
+        try {
+          const cloudRecord = await addGalleryImageRecord({
+            title: data.title.trim(),
+            caption: (data.caption || '').trim(),
+            category: data.category,
+            url: data.customUrl.trim(),
+          });
+          if (cloudRecord) {
+            const currentList = await this.getAllImages();
+            const updated = [cloudRecord, ...currentList.filter((img) => img.id !== cloudRecord.id)];
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
+            notifyListeners(updated);
+            return cloudRecord;
+          }
+        } catch (e) {
+          console.error('Lỗi lưu URL ảnh lên Supabase:', e);
+        }
+      }
     }
 
     // Tạo bản ghi ảnh mới

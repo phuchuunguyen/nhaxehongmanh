@@ -63,14 +63,27 @@ export const supabase = isSupabaseConfigured
  */
 export const GALLERY_BUCKET = 'hongmanh-gallery';
 
+export function generateUUID(): string {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 /**
- * Upload hình ảnh trực tiếp lên Supabase Storage
- * @param file File ảnh từ thẻ input hoặc kéo thả
- * @param metadata Thông tin tiêu đề, chú thích và danh mục
+ * Upload hình ảnh xe lên Supabase Storage và lưu thông tin vào database
  */
 export async function uploadImageToSupabase(
   file: File,
-  metadata: { title: string; caption?: string; category: GalleryImage['category'] }
+  metadata: {
+    title: string;
+    caption?: string;
+    category: GalleryImage['category'];
+  }
 ): Promise<GalleryImage | null> {
   if (!supabase) {
     console.warn('Supabase chưa được cấu hình biến môi trường VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY.');
@@ -79,7 +92,7 @@ export async function uploadImageToSupabase(
 
   try {
     // 1. Tạo tên file duy nhất tránh trùng lặp
-    const fileExt = file.name.split('.').pop();
+    const fileExt = file.name.split('.').pop() || 'jpg';
     const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
     const filePath = `uploads/${metadata.category}/${fileName}`;
 
@@ -101,12 +114,14 @@ export async function uploadImageToSupabase(
       .getPublicUrl(filePath);
 
     const publicUrl = publicUrlData.publicUrl;
+    const id = generateUUID();
 
-    // 4. Lưu bản ghi metadata vào bảng gallery_images
+    // 4. Lưu bản ghi metadata vào bảng gallery_images (bắt buộc truyền id)
     const { data: insertedData, error: dbError } = await supabase
       .from('gallery_images')
       .insert([
         {
+          id,
           title: metadata.title,
           caption: metadata.caption || '',
           category: metadata.category,
@@ -212,6 +227,50 @@ export async function updateImageInSupabase(
   } catch (error) {
     console.error('Lỗi khi cập nhật ảnh trên Supabase:', error);
     return false;
+  }
+}
+
+/**
+ * Thêm một bản ghi ảnh trực tiếp vào Supabase (hỗ trợ lưu ảnh qua URL hoặc Base64)
+ */
+export async function addGalleryImageRecord(record: {
+  title: string;
+  caption?: string;
+  category: GalleryImage['category'];
+  url: string;
+  storage_path?: string;
+}): Promise<GalleryImage | null> {
+  if (!supabase) return null;
+  try {
+    const id = generateUUID();
+    const { data, error } = await supabase
+      .from('gallery_images')
+      .insert([
+        {
+          id,
+          title: record.title,
+          caption: record.caption || '',
+          category: record.category,
+          url: record.url,
+          storage_path: record.storage_path || null,
+        },
+      ])
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return {
+      id: data.id,
+      title: data.title,
+      caption: data.caption,
+      category: data.category,
+      url: data.url,
+      createdAt: data.created_at,
+    };
+  } catch (err) {
+    console.error('Lỗi thêm bản ghi ảnh Supabase:', err);
+    return null;
   }
 }
 
